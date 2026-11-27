@@ -1268,6 +1268,14 @@ type ProviderRunnerConfig struct {
 	ImageRepository string `json:"image_repository,omitempty"`
 	ImageTag        string `json:"image_tag,omitempty"`
 	TokenConfigured bool   `json:"token_configured"`
+	// TokenLength and TokenFingerprint let the UI show which token is stored
+	// without returning it. The fingerprint is the first 8 hex characters of the
+	// token's SHA-256.
+	TokenLength      int    `json:"token_length,omitempty"`
+	TokenFingerprint string `json:"token_fingerprint,omitempty"`
+	// ConfigUpdatedAt is the modification time of the provider config file, in
+	// UTC and RFC3339, so the UI can show when the last save landed.
+	ConfigUpdatedAt string `json:"config_updated_at,omitempty"`
 }
 
 // UpdateProviderRunnerConfigParams carries the fields the UI can change. An

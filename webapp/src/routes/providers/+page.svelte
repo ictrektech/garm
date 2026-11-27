@@ -18,6 +18,11 @@
 		loading: boolean;
 		saving: boolean;
 		error: string;
+		// The stored token is shown as a summary. Editing replaces it.
+		replacingToken: boolean;
+		testing: boolean;
+		testOk: boolean;
+		testResult: string;
 	}
 
 	let states: ProviderState[] = [];
@@ -50,7 +55,11 @@
 			token: '',
 			loading: provider.type === 'external',
 			saving: false,
-			error: ''
+			error: '',
+			replacingToken: false,
+			testing: false,
+			testOk: false,
+			testResult: ''
 		};
 		if (provider.type !== 'external') {
 			return state;
@@ -79,8 +88,11 @@
 				image_repository: states[index].imageRepository.trim(),
 				image_tag: states[index].imageTag.trim()
 			});
-			patch(index, { config, token: '' });
+			patch(index, { config, token: '', replacingToken: false, testResult: '' });
 			toastStore.success('Saved', `${name} runner settings updated`);
+			// A saved token can still be rejected by V-Scheduler. Prove it now
+			// instead of waiting for a pool to fail.
+			void test(index);
 		} catch (err) {
 			const text = message(err);
 			patch(index, { error: text });
@@ -98,6 +110,48 @@
 
 	function message(err: unknown): string {
 		return err instanceof Error ? err.message : String(err);
+	}
+
+	// One line that says which token is stored, without returning the token.
+	function tokenSummary(config: ProviderRunnerConfig): string {
+		const parts: string[] = [];
+		if (config.token_length) {
+			parts.push(`${config.token_length} characters`);
+		}
+		if (config.token_fingerprint) {
+			parts.push(`fingerprint ${config.token_fingerprint}`);
+		}
+		if (config.config_updated_at) {
+			parts.push(`updated ${new Date(config.config_updated_at).toLocaleString()}`);
+		}
+		return parts.join(' · ') || 'Stored';
+	}
+
+	// Calls the target list, which is the cheapest way to prove the token,
+	// the grant and the node list in one request.
+	async function test(index: number) {
+		const name = states[index].provider.name ?? '';
+		patch(index, { testing: true, testResult: '' });
+		try {
+			const info = await garmApi.listProviderTargets(name);
+			const count = info.targets?.length ?? 0;
+			if (count === 0) {
+				patch(index, {
+					testing: false,
+					testOk: false,
+					testResult: 'Connected, but this provider reports no targets'
+				});
+				return;
+			}
+			const image = info.image_repository ? ` · image ${info.image_repository}` : '';
+			patch(index, {
+				testing: false,
+				testOk: true,
+				testResult: `Connected · ${count} target${count === 1 ? '' : 's'}${image}`
+			});
+		} catch (err) {
+			patch(index, { testing: false, testOk: false, testResult: message(err) });
+		}
 	}
 </script>
 
@@ -165,16 +219,52 @@
 								class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
 							/>
 						</label>
-						<label class="block text-sm">
+						<div class="block text-sm">
 							<span class="font-medium text-gray-700 dark:text-gray-300">Service token</span>
-							<input
-								type="password"
-								bind:value={state.token}
-								autocomplete="new-password"
-								placeholder={state.config.token_configured ? 'Stored. Leave empty to keep it.' : 'Paste the token from V-Scheduler'}
-								class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-							/>
-						</label>
+							{#if state.config.token_configured && !state.replacingToken}
+								<div
+									class="mt-1 flex flex-wrap items-center gap-3 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 dark:border-gray-600 dark:bg-gray-900/40"
+								>
+									<span class="text-gray-700 dark:text-gray-200">
+										<span class="mr-1 text-green-600 dark:text-green-400">●</span>
+										{tokenSummary(state.config)}
+									</span>
+									<button
+										type="button"
+										class="ml-auto text-blue-600 hover:underline dark:text-blue-400"
+										on:click={() => patch(index, { replacingToken: true, token: '' })}
+									>
+										Replace
+									</button>
+								</div>
+							{:else}
+								<input
+									type="password"
+									bind:value={state.token}
+									autocomplete="new-password"
+									placeholder={state.config.token_configured ? 'Paste the new token' : 'Paste the token from V-Scheduler'}
+									class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+								/>
+								{#if state.config.token_configured}
+									<button
+										type="button"
+										class="mt-2 text-xs text-gray-500 hover:underline dark:text-gray-400"
+										on:click={() => patch(index, { replacingToken: false, token: '' })}
+									>
+										Keep the stored token
+									</button>
+								{/if}
+							{/if}
+							{#if state.testResult}
+								<p
+									class="mt-1 text-xs {state.testOk
+										? 'text-green-600 dark:text-green-400'
+										: 'text-red-600 dark:text-red-400'}"
+								>
+									{state.testResult}
+								</p>
+							{/if}
+						</div>
 						<label class="block text-sm">
 							<span class="font-medium text-gray-700 dark:text-gray-300">Runner image repository</span>
 							<input
@@ -197,7 +287,14 @@
 					<p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
 						The tag has no amd_ or arm_ prefix. The provider adds it from the pool architecture.
 					</p>
-					<div class="mt-4 flex justify-end">
+					<div class="mt-4 flex justify-end gap-2">
+						<Button
+							variant="secondary"
+							disabled={!admin || state.testing || state.saving}
+							on:click={() => test(index)}
+						>
+							{state.testing ? 'Testing…' : 'Test'}
+						</Button>
 						<Button variant="primary" disabled={!admin || state.saving} on:click={() => save(index)}>
 							{state.saving ? 'Saving…' : 'Save'}
 						</Button>

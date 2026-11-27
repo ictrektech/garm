@@ -150,6 +150,11 @@ export interface ProviderRunnerConfig {
   image_repository?: string;
   image_tag?: string;
   token_configured: boolean;
+  token_length?: number;
+  // First 8 hex characters of the token's SHA-256, so the UI can say which
+  // token is stored without showing it.
+  token_fingerprint?: string;
+  config_updated_at?: string;
 }
 
 // Fields the provider form can change. An empty token keeps the stored one.

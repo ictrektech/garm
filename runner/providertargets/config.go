@@ -2,12 +2,15 @@ package providertargets
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/cloudbase/garm/params"
@@ -45,13 +48,22 @@ func ReadRunnerConfig(path string) (params.ProviderRunnerConfig, error) {
 	if !isJSON || !looksLikeRunnerConfig(values) {
 		return params.ProviderRunnerConfig{}, nil
 	}
-	return params.ProviderRunnerConfig{
+	token := stringValue(values["token"])
+	config := params.ProviderRunnerConfig{
 		Supported:       true,
 		BaseURL:         stringValue(values["base_url"]),
 		ImageRepository: stringValue(values["image_repository"]),
 		ImageTag:        stringValue(values["image_tag"]),
-		TokenConfigured: stringValue(values["token"]) != "",
-	}, nil
+		TokenConfigured: token != "",
+	}
+	if token != "" {
+		config.TokenLength = len(token)
+		config.TokenFingerprint = fingerprint(token)
+	}
+	if info, err := os.Stat(path); err == nil {
+		config.ConfigUpdatedAt = info.ModTime().UTC().Format(time.RFC3339)
+	}
+	return config, nil
 }
 
 // UpdateRunnerConfig validates the form values and rewrites the provider config.
@@ -77,10 +89,16 @@ func UpdateRunnerConfig(path string, input params.UpdateProviderRunnerConfigPara
 		return params.ProviderRunnerConfig{}, err
 	}
 	token := strings.TrimSpace(input.Token)
-	if token == "" {
+	storedToken := token == ""
+	if storedToken {
 		token = stringValue(values["token"])
 	}
-	if err := checkNoSpace("token", token, 4096); err != nil {
+	if err := checkToken(token); err != nil {
+		if storedToken {
+			// The user is editing another field. Say which value is broken, so
+			// the message does not look like their fresh input was rejected.
+			return params.ProviderRunnerConfig{}, badInput("the stored token is invalid: %v; paste a new one", err)
+		}
 		return params.ProviderRunnerConfig{}, err
 	}
 	repository := strings.TrimSpace(input.ImageRepository)
@@ -191,6 +209,30 @@ func normalizeBaseURL(value string) (string, error) {
 		return "", badInput("base_url must be an absolute http or https URL")
 	}
 	return strings.TrimRight(value, "/"), nil
+}
+
+// checkToken rejects values that cannot be a bearer token. A quote or a
+// backslash slips in easily when a value is pasted from JSON, and V-Scheduler
+// then answers 401 UNAUTHENTICATED on every call while the form still looks
+// saved.
+// fingerprint returns the first 8 hex characters of the token's SHA-256. The UI
+// shows it to say which token is stored without revealing the token itself.
+func fingerprint(token string) string {
+	sum := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(sum[:])[:8]
+}
+
+func checkToken(value string) error {
+	if err := checkNoSpace("token", value, 4096); err != nil {
+		return err
+	}
+	if strings.ContainsAny(value, "\"'\\") {
+		return badInput("token must not contain quotes or backslashes")
+	}
+	if strings.IndexFunc(value, unicode.IsControl) >= 0 {
+		return badInput("token must not contain control characters")
+	}
+	return nil
 }
 
 func checkNoSpace(field, value string, limit int) error {

@@ -25,7 +25,8 @@ vi.mock('$lib/api/client.js', () => ({
 	garmApi: {
 		listProviders: vi.fn(),
 		getProviderRunnerConfig: vi.fn(),
-		updateProviderRunnerConfig: vi.fn()
+		updateProviderRunnerConfig: vi.fn(),
+		listProviderTargets: vi.fn()
 	}
 }));
 
@@ -44,6 +45,11 @@ describe('Providers page', () => {
 		vi.clearAllMocks();
 		vi.mocked(garmApi.listProviders).mockResolvedValue([schedulerProvider]);
 		vi.mocked(garmApi.getProviderRunnerConfig).mockResolvedValue(schedulerConfig);
+		// Saving runs the check that proves the token, so it needs an answer.
+		vi.mocked(garmApi.listProviderTargets).mockResolvedValue({
+			targets: [{ id: 'n1', name: 'thor35', profile: 'jetson-thor', arch: 'aarch64', status: 'online' }],
+			image_repository: 'registry.example.com/ci/runner'
+		});
 	});
 
 	it('keeps the form and shows the error when saving fails', async () => {
@@ -76,6 +82,16 @@ describe('Providers page', () => {
 			image_tag: 'v6.0.1_27ec9940'
 		});
 		expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+	});
+
+	it('checks the token right after saving', async () => {
+		vi.mocked(garmApi.updateProviderRunnerConfig).mockResolvedValue(schedulerConfig);
+		render(ProvidersPage);
+
+		await fireEvent.click(await screen.findByRole('button', { name: 'Save' }));
+
+		await waitFor(() => expect(garmApi.listProviderTargets).toHaveBeenCalledWith('vscheduler'));
+		expect(await screen.findByText(/Connected · 1 target/)).toBeInTheDocument();
 	});
 
 	it('shows the load error when the config cannot be read', async () => {

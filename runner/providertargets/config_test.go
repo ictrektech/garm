@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cloudbase/garm/params"
 )
@@ -81,6 +82,31 @@ func TestUpdateRunnerConfigCreatesPrivateFile(t *testing.T) {
 	if values["token"] != "secret-token" {
 		t.Fatalf("token = %v", values["token"])
 	}
+	// The UI shows which token is stored without getting the token back.
+	if cfg.TokenLength != len("secret-token") {
+		t.Fatalf("token length = %d", cfg.TokenLength)
+	}
+	wantFingerprint := fingerprint("secret-token")
+	if cfg.TokenFingerprint != wantFingerprint || len(wantFingerprint) != 8 {
+		t.Fatalf("fingerprint = %q, want %q", cfg.TokenFingerprint, wantFingerprint)
+	}
+	if cfg.ConfigUpdatedAt == "" {
+		t.Fatal("config_updated_at is empty")
+	}
+	if _, err := time.Parse(time.RFC3339, cfg.ConfigUpdatedAt); err != nil {
+		t.Fatalf("config_updated_at %q is not RFC3339: %v", cfg.ConfigUpdatedAt, err)
+	}
+}
+
+func TestReadRunnerConfigHasNoFingerprintWithoutToken(t *testing.T) {
+	path := writeConfigFile(t, `{"base_url":"http://v-scheduler:38120/api/v1"}`)
+	cfg, err := ReadRunnerConfig(path)
+	if err != nil {
+		t.Fatalf("ReadRunnerConfig: %v", err)
+	}
+	if cfg.TokenConfigured || cfg.TokenFingerprint != "" || cfg.TokenLength != 0 {
+		t.Fatalf("unexpected answer: %+v", cfg)
+	}
 }
 
 func TestUpdateRunnerConfigKeepsStoredTokenAndUnknownKeys(t *testing.T) {
@@ -133,6 +159,18 @@ func TestUpdateRunnerConfigRejectsBadInput(t *testing.T) {
 			input: params.UpdateProviderRunnerConfigParams{Token: "two words"},
 			want:  "whitespace",
 		},
+		{
+			// The panel used to save a value that ended with a stray quote. Every
+			// V-Scheduler call then answered 401 while the form looked fine.
+			name:  "token with a trailing quote",
+			input: params.UpdateProviderRunnerConfigParams{Token: "abc123def\""},
+			want:  "quotes",
+		},
+		{
+			name:  "token with a backslash",
+			input: params.UpdateProviderRunnerConfigParams{Token: "abc\\def"},
+			want:  "quotes or backslashes",
+		},
 	}
 	for _, testCase := range cases {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -145,6 +183,18 @@ func TestUpdateRunnerConfigRejectsBadInput(t *testing.T) {
 				t.Fatal("a rejected update must not create the file")
 			}
 		})
+	}
+}
+
+func TestUpdateRunnerConfigNamesTheStoredTokenWhenItIsInvalid(t *testing.T) {
+	// An older form saved a token with a stray quote. Editing another field must
+	// say that the stored value is the broken one.
+	path := writeConfigFile(t, `{"base_url":"http://old:38120/api/v1","token":"abc\"","container_port":8080}`)
+	_, err := UpdateRunnerConfig(path, params.UpdateProviderRunnerConfigParams{
+		BaseURL: "http://v-scheduler:38120/api/v1",
+	})
+	if err == nil || !strings.Contains(err.Error(), "stored token is invalid") {
+		t.Fatalf("error = %v, want it to name the stored token", err)
 	}
 }
 
