@@ -122,6 +122,18 @@ func (a *APIController) configureVOSIntegration(ctx context.Context) {
 	vosIntegrationMu.Lock()
 	defer vosIntegrationMu.Unlock()
 
+	// Runners read their credentials from these URLs. The built-in default is
+	// this host's docker bridge gateway, so a runner on another node resolves it
+	// to its own gateway and gets a 404.
+	slog.InfoContext(ctx, "runner-visible URLs",
+		"metadata_url", runner.VOSInternalBaseURL()+vosAppPath+"/api/v1/metadata",
+		"callback_url", runner.VOSInternalBaseURL()+vosAppPath+"/api/v1/callbacks",
+		"gitea_url", runner.VOSGiteaURL())
+	if runner.VOSBaseIsDefault() {
+		slog.WarnContext(ctx, "GARM_VOS_INTERNAL_BASE is not set: runner instances on other nodes cannot reach this controller",
+			"hint", "set GARM_VOS_INTERNAL_BASE to the address runner nodes use, for example http://<device-ip>:31001, and GARM_VOS_GITEA_BASE for Gitea")
+	}
+
 	info, err := a.r.GetControllerInfo(ctx)
 	if err == nil {
 		base := runner.VOSInternalBaseURL() + vosAppPath

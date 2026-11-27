@@ -7,6 +7,11 @@ x-garm: &garm
   environment:
     GARM_VOS_AUTH_ENABLED: "true"
     GARM_VOS_USERINFO_URL: http://${VOS_HOST_GW_IP}:${VOS_API_GW_PORT_INTERNAL}/v1000/oauth2/userinfo
+    # Runner instances on other nodes read their credentials from these two
+    # addresses. Leave them empty to keep the built-in default, which only works
+    # for containers on this host.
+    GARM_VOS_INTERNAL_BASE: ${GARM_RUNNER_URL:-}
+    GARM_VOS_GITEA_BASE: ${GARM_GITEA_RUNNER_URL:-}
     GARM_LOG_LEVEL: ${GARM_LOG_LEVEL:-info}
     GARM_LXD_INSTANCE_TYPE: ${GARM_LXD_INSTANCE_TYPE:-container}
     GARM_LXD_PROJECT: ${GARM_LXD_PROJECT:-default}
@@ -17,6 +22,10 @@ x-garm: &garm
     - ./garm:/etc/garm:ro
     # LXD unix socket, so the bundled garm-provider-lxd can talk to the host.
     - ${GARM_LXD_SOCKET_PATH:-/var/snap/lxd/common/lxd/unix.socket}:${GARM_LXD_SOCKET_PATH:-/var/snap/lxd/common/lxd/unix.socket}
+  # Published so runner nodes can reach the API without the VOS gateway token.
+  # Set GARM_RUNNER_URL to http://<device-ip>:<this port>.
+  ports:
+    - "${GARM_RUNNER_API_PORT:-31001}:9997"
   labels:
     - "io.ictrek.version=__APP_VERSION__"
     - "traefik.enable=true"

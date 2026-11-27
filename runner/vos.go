@@ -27,7 +27,10 @@ const VOSGiteaPath = "/app/com.ictrek.gitea/"
 // runner instances cannot verify the platform certificate.
 const vosInternalBase = "http://172.17.0.1:1182"
 
-// VOSInternalBaseURL returns the gateway URL of the device.
+// VOSInternalBaseURL returns the address runner instances use to reach this
+// controller and the Gitea next to it. Set GARM_VOS_INTERNAL_BASE to an address
+// the runner nodes can reach; the built-in default is the docker bridge gateway
+// of this host, which only works for containers on this very machine.
 func VOSInternalBaseURL() string {
 	if base := strings.TrimSpace(os.Getenv("GARM_VOS_INTERNAL_BASE")); base != "" {
 		return strings.TrimRight(base, "/")
@@ -35,7 +38,20 @@ func VOSInternalBaseURL() string {
 	return vosInternalBase
 }
 
-// VOSGiteaURL returns the base URL of the Gitea running on the device.
+// VOSBaseIsDefault reports whether the runner-visible base URL was never
+// configured. Callers use it to warn: runners on other nodes cannot reach the
+// built-in default.
+func VOSBaseIsDefault() bool {
+	return strings.TrimSpace(os.Getenv("GARM_VOS_INTERNAL_BASE")) == ""
+}
+
+// VOSGiteaURL returns the base URL runner instances use to reach Gitea. Gitea
+// usually sits behind the device gateway on a different port than GARM, so
+// GARM_VOS_GITEA_BASE, when set, wins. It must include the path prefix, for
+// example http://10.0.0.5:33000/app/com.ictrek.gitea .
 func VOSGiteaURL() string {
+	if base := strings.TrimSpace(os.Getenv("GARM_VOS_GITEA_BASE")); base != "" {
+		return strings.TrimRight(base, "/") + "/"
+	}
 	return VOSInternalBaseURL() + VOSGiteaPath
 }

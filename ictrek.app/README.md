@@ -75,6 +75,27 @@ amd 与 arm 两个 tag 都推完后，用 `--latest` 把两者合成多架构 `l
 
 两种架构的镜像推送并记表后，在本地运行 `./ictrek.app/scripts/release.sh <版本>`。脚本核对本地提交与飞书记录后推送 `vos-garm-v<版本>`。CI 按发布表中的实际镜像引用打包，生成 GitHub Release，并发布到 VOS App Store。VOS 安装时选择与设备匹配的 `amd` 或 `arm` profile。
 
+## 跨节点部署 runner
+
+runner 实例要从元数据接口取注册令牌，并向本机回报状态。默认地址是
+`http://172.17.0.1:1182`，那是本机的 docker 网关，只有本机上的容器能用。
+runner 跑在别的节点上时，那个地址在对方机器上指向它自己的网关，请求会得到 404。
+
+安装时设置两个应用变量：
+
+| 变量 | 填什么 | 例子 |
+|---|---|---|
+| `GARM_RUNNER_URL` | 节点能访问的 garm 地址 | `http://10.144.144.232:31001` |
+| `GARM_GITEA_RUNNER_URL` | 节点能访问的 Gitea 地址，含路径前缀 | `http://10.144.144.232:33000/app/com.ictrek.gitea` |
+
+`GARM_RUNNER_URL` 的端口要和 compose 里发布的 `GARM_RUNNER_API_PORT`（默认 31001）一致。
+这两个地址不能走 VOS 网关，网关要求访问令牌，runner 拿不到。
+
+Gitea 的明文端口不在它自己的应用里发布，需要一个中转（例如 `alpine/socat`）把它
+暴露到节点可达的地址，否则 `GARM_GITEA_RUNNER_URL` 无处可指。
+
+改完之后，已存在的实例不会自动换地址：要删掉让它重建。
+
 ## 约束
 
 - 发布前本地工作区必须干净。VOS 镜像使用同步到构建机的源码。
