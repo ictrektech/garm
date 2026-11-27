@@ -61,13 +61,18 @@ func List(ctx context.Context, configFile string) (params.ProviderTargetInfo, er
 		ImageTag:        cfg.ImageTag,
 	}
 	if cfg.BaseURL == "" || cfg.Token == "" {
+		// A V-Scheduler config without credentials is a misconfiguration, not a
+		// provider that has nothing to offer. Say so, otherwise the pool form
+		// silently shows no picker.
+		info.Problem = "no service token is configured for this provider; set it on the Providers page"
 		return info, nil
 	}
 
 	targets, err := listVschedulerNodes(ctx, cfg)
 	if err != nil {
 		// Keep the image fields: they are useful even when the node list is not
-		// reachable. The controller logs the error and answers with empty targets.
+		// reachable. The controller logs the error and the UI shows Problem.
+		info.Problem = err.Error()
 		return info, err
 	}
 	info.Targets = targets

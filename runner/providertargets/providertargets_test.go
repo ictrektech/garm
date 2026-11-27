@@ -2,6 +2,7 @@ package providertargets
 
 import (
 	"context"
+	"strings"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -67,6 +68,10 @@ func TestListWithoutCredentialsStillSuggestsTheImage(t *testing.T) {
 	if info.ImageRepository != "registry.example.com/ci/runner" {
 		t.Errorf("image repository lost: %+v", info)
 	}
+	// Without a token the pool form must say why it cannot offer targets.
+	if !strings.Contains(info.Problem, "token") {
+		t.Errorf("problem = %q, want it to mention the token", info.Problem)
+	}
 }
 
 func TestListWithEmptyConfigPathIsEmpty(t *testing.T) {
@@ -115,6 +120,10 @@ func TestListKeepsImageSuggestionWhenTheNodeListFails(t *testing.T) {
 	}
 	if info.ImageRepository != "registry.example.com/ci/runner" {
 		t.Errorf("image repository lost on error: %+v", info)
+	}
+	// The UI shows Problem instead of silently hiding the picker.
+	if !strings.Contains(info.Problem, "401") {
+		t.Errorf("problem = %q, want it to mention the status", info.Problem)
 	}
 }
 

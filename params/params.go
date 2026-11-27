@@ -1255,6 +1255,9 @@ type ProviderTargetInfo struct {
 	Targets         ProviderTargets `json:"targets"`
 	ImageRepository string          `json:"image_repository,omitempty"`
 	ImageTag        string          `json:"image_tag,omitempty"`
+	// Problem explains why no targets came back. Empty means either the targets
+	// are fine, or the provider publishes none at all, like the LXD provider.
+	Problem string `json:"problem,omitempty"`
 }
 
 // ProviderRunnerConfig is the runner-facing part of an external provider's

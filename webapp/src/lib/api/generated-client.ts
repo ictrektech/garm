@@ -140,6 +140,8 @@ export interface ProviderTargetInfo {
   targets?: ProviderTarget[];
   image_repository?: string;
   image_tag?: string;
+  // Why no targets came back. Empty means the provider simply has none.
+  problem?: string;
 }
 
 // Runner-facing settings of an external provider. The token never comes back
@@ -663,7 +665,9 @@ export class GeneratedGarmApiClient {
       } catch {
         // Not a JSON error body. Keep the status message.
       }
-      throw new Error(message);
+      const error = new Error(message) as Error & { status?: number };
+      error.status = response.status;
+      throw error;
     }
 
     return (await response.json()) as T;

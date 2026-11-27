@@ -14,12 +14,17 @@
 	let loading = false;
 	let loadedFor = '';
 	let imageRepository = '';
+	// Set when the provider could not be asked for targets, for example because
+	// the service token is missing or rejected.
+	let problem = '';
 	let imageTag = '';
 	// What this component put into the image field, so it can take it back.
 	let filledImage = '';
 
 	$: if (!provider) {
 		targets = [];
+		problem = '';
+		loading = false;
 		loadedFor = '';
 		imageRepository = '';
 		imageTag = '';
@@ -35,19 +40,30 @@
 	async function load(name: string) {
 		loading = true;
 		targets = [];
+		problem = '';
 		try {
 			const info = await garmApi.listProviderTargets(name);
 			if (name === loadedFor) {
 				targets = info.targets ?? [];
+				problem = info.problem ?? '';
 				imageRepository = info.image_repository ?? '';
 				imageTag = info.image_tag ?? '';
 				fillImage();
 			}
 		} catch (error) {
-			console.warn('cannot list provider targets', error);
+			// The endpoint is admin-only. A pool manager without admin rights has
+			// no picker, and an error they cannot fix would only confuse them.
+			const status = (error as { status?: number }).status;
+			if (name === loadedFor && status !== 401 && status !== 403) {
+				// Any other failure must be visible: otherwise the picker just
+				// disappears and the user cannot tell why.
+				problem = error instanceof Error ? error.message : String(error);
+			}
 			targets = [];
 		} finally {
-			loading = false;
+			if (name === loadedFor) {
+				loading = false;
+			}
 		}
 	}
 
@@ -171,7 +187,18 @@
 	}
 </script>
 
-{#if targets.length > 0}
+{#if problem}
+	<div
+		role="alert"
+		class="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200"
+	>
+		<p class="font-medium">Cannot load deployment targets for {provider}</p>
+		<p class="mt-1 break-words">{problem}</p>
+		<p class="mt-1 text-xs">
+			Check the service token on the Providers page, then use Test there.
+		</p>
+	</div>
+{:else if targets.length > 0}
 	<div>
 		<label
 			for="providerTarget"
