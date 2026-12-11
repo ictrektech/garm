@@ -10,6 +10,7 @@
 	import DataTable from '$lib/components/DataTable.svelte';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { EntityCell, StatusCell, ActionsCell, GenericCell, InstancePoolCell } from '$lib/components/cells';
+	import { t } from '$lib/i18n';
 
 	let instances: Instance[] = [];
 	let loading = true;
@@ -58,7 +59,7 @@
 			error = '';
 			instances = await garmApi.listInstances();
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Failed to load instances';
+			error = err instanceof Error ? err.message : $t('instance.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -97,8 +98,8 @@
 			await garmApi.deleteInstance(instanceToDelete.name!);
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Instance Deleted',
-				`Instance ${instanceToDelete.name} has been deleted successfully.`
+				$t('instance.deleted'),
+				$t('instance.deletedBody', { name: instanceToDelete.name })
 			);
 		} catch (err) {
 			error = extractAPIError(err);
@@ -109,63 +110,63 @@
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'name', 
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'instance', showId: true }
 		},
 		{ 
 			key: 'pool_scale_set', 
-			title: 'Pool/Scale Set',
+			title: $t('table.col.poolScaleSet'),
 			flexible: true,
 			cellComponent: InstancePoolCell
 		},
 		{ 
 			key: 'os_type', 
-			title: 'OS Type',
+			title: $t('table.col.osType'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'os_type', statusField: 'os_type' }
 		},
 		{ 
 			key: 'created', 
-			title: 'Created',
+			title: $t('table.col.created'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'created_at', type: 'date' }
 		},
 		{ 
 			key: 'status', 
-			title: 'Status',
+			title: $t('table.col.status'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'instance', statusField: 'status' }
 		},
 		{ 
 			key: 'runner_status', 
-			title: 'Runner Status',
+			title: $t('table.col.runnerStatus'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'instance', statusField: 'runner_status' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell,
 			cellProps: { 
 				actions: [
 					{
 						type: 'shell',
-						title: 'Shell',
-						ariaLabel: 'Open shell',
+						title: $t('table.shell'),
+						ariaLabel: $t('table.openShell'),
 						action: 'shell',
 						isDisabled: (item: Instance) => isHeartbeatStale(item),
 						disabledTitle: (item: Instance) => {
-							if (!item.capabilities?.has_shell) return 'Shell unavailable - Agent does not support shell';
-							if (item.status === 'stopped') return 'Shell unavailable - Instance is stopped';
-							return 'Shell unavailable - Agent heartbeat is stale';
+							if (!item.capabilities?.has_shell) return $t('instance.noShellAgent');
+							if (item.status === 'stopped') return $t('instance.noShellStopped');
+							return $t('instance.noShellStale');
 						}
 					},
-					{ type: 'delete', title: 'Delete', ariaLabel: 'Delete instance', action: 'delete' }
+					{ type: 'delete', title: $t('table.delete'), ariaLabel: $t('table.deleteInstance'), action: 'delete' }
 				]
 			}
 		}
@@ -183,14 +184,14 @@
 			field: 'provider_id'
 		},
 		badges: [
-			{ type: 'text' as const, field: 'os_type', label: 'OS' },
+			{ type: 'text' as const, field: 'os_type', label: $t('table.col.osType') },
 			{ type: 'status' as const, field: 'status' },
 			{ type: 'status' as const, field: 'runner_status' }
 		],
 		actions: [
 			{ 
 				type: 'shell' as const, 
-				title: 'Shell',
+				title: $t('table.shell'),
 				handler: (item: any) => handleShell(item),
 				isDisabled: (item: Instance) => isHeartbeatStale(item)
 			},
@@ -288,13 +289,13 @@
 </script>
 
 <svelte:head>
-	<title>Instances - GARM</title>
+	<title>{$t('instance.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<PageHeader
-		title="Runner Instances"
-		description="Monitor your running instances"
+		title={$t('instance.title')}
+		description={$t('instance.description')}
 		showAction={false}
 	/>
 
@@ -302,7 +303,7 @@
 		<div class="bg-red-50 dark:bg-red-900/50 border border-red-200 dark:border-red-800 rounded-md p-4">
 			<div class="flex">
 				<div class="ml-3">
-					<h3 class="text-sm font-medium text-red-800 dark:text-red-200">Error</h3>
+					<h3 class="text-sm font-medium text-red-800 dark:text-red-200">{$t('common.error')}</h3>
 					<div class="mt-2 text-sm text-red-700 dark:text-red-300">{error}</div>
 				</div>
 			</div>
@@ -316,7 +317,7 @@
 		{loading}
 		{error}
 		{searchTerm}
-		searchPlaceholder="Search instances..."
+		searchPlaceholder={$t('instance.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -353,8 +354,8 @@
 <!-- Delete Modal -->
 {#if showDeleteModal && instanceToDelete}
 	<DeleteModal
-		title="Delete Instance"
-		message="Are you sure you want to delete this instance? This action cannot be undone."
+		title={$t('instance.deleteTitle')}
+		message={$t('instance.deleteMessage')}
 		itemName={instanceToDelete.name}
 		on:close={() => {
 			showDeleteModal = false;

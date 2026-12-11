@@ -10,6 +10,7 @@
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import { eagerCache, eagerCacheManager } from '$lib/stores/eager-cache.js';
 	import { toastStore } from '$lib/stores/toast.js';
+	import { t } from '$lib/i18n';
 	import { getEntityName, filterEntities } from '$lib/utils/common.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 import DataTable from '$lib/components/DataTable.svelte';
@@ -55,38 +56,33 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 			// For the global pools page, the modal itself should handle the API call
 			// since it knows which entity type and ID was selected
 			// We just need to show success and close the modal
-			toastStore.success(
-				'Pool Created',
-				'Pool has been created successfully.'
-			);
+			toastStore.success($t('pool.created'), $t('pool.createdBody'));
 			showCreateModal = false;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error(
-				'Pool Creation Failed',
-				errorMessage
-			);
+			toastStore.error($t('pool.createFailed'), errorMessage);
 			// Don't close the modal on error, let user fix and retry
 		}
 	}
 
 	async function handleUpdatePool(params: UpdatePoolParams) {
 		if (!selectedPool) return;
+		const poolName = `Pool ${selectedPool.id!.slice(0, 8)}...`;
 		try {
 			await garmApi.updatePool(selectedPool.id!, params);
 			// No need to reload - eager cache websocket will handle the update
 			showUpdateModal = false;
 			toastStore.add({
 				type: 'success',
-				title: 'Pool Updated',
-				message: `Pool ${selectedPool.id!.slice(0, 8)}... has been updated successfully.`
+				title: $t('pool.updated'),
+				message: $t('pool.updatedBody', { name: poolName })
 			});
 			selectedPool = null;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Update Failed',
+				title: $t('pool.updateFailed'),
 				message: errorMessage
 			});
 			throw err; // Let the modal handle the error too
@@ -102,15 +98,15 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 			showDeleteModal = false;
 			toastStore.add({
 				type: 'success',
-				title: 'Pool Deleted',
-				message: `${poolName} has been deleted successfully.`
+				title: $t('pool.deleted'),
+				message: $t('pool.deletedBody', { name: poolName })
 			});
 			selectedPool = null;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Delete Failed',
+				title: $t('pool.deleteFailed'),
 				message: errorMessage
 			});
 		}
@@ -132,10 +128,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 			showUpdateModal = true;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error(
-				'Failed to Load Pool Details',
-				errorMessage
-			);
+			toastStore.error($t('pool.loadDetailsFailed'), errorMessage);
 		} finally {
 			loadingPoolDetails = false;
 		}
@@ -163,7 +156,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 			if (!import.meta.env?.VITEST) {
 				console.error('Failed to load pools:', err);
 			}
-			error = err instanceof Error ? err.message : 'Failed to load pools';
+			error = err instanceof Error ? err.message : $t('pool.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -180,17 +173,17 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'id', 
-			title: 'ID',
+			title: $t('table.col.id'),
 			flexible: true, // Share remaining space equally with Image column
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'pool', showId: true, fontMono: true }
 		},
 		{ 
 			key: 'image', 
-			title: 'Image',
+			title: $t('table.col.image'),
 			flexible: true, // Share remaining space equally with ID column
 			cellComponent: GenericCell,
 			cellProps: {
@@ -201,40 +194,40 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 		},
 		{ 
 			key: 'provider', 
-			title: 'Provider',
+			title: $t('table.col.provider'),
 			// Auto-size to content (widest cell in this column)
 			cellComponent: GenericCell,
 			cellProps: { field: 'provider_name' }
 		},
 		{ 
 			key: 'flavor', 
-			title: 'Flavor',
+			title: $t('table.col.flavor'),
 			// Auto-size to content (widest cell in this column)
 			cellComponent: GenericCell,
 			cellProps: { field: 'flavor' }
 		},
 		{ 
 			key: 'entity', 
-			title: 'Entity',
+			title: $t('table.col.entity'),
 			// Auto-size to content (widest cell in this column)
 			cellComponent: PoolEntityCell
 		},
 		{ 
 			key: 'endpoint', 
-			title: 'Endpoint',
+			title: $t('table.col.endpoint'),
 			// Auto-size to content (widest cell in this column)
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'status', 
-			title: 'Status',
+			title: $t('table.col.status'),
 			// Auto-size to content (widest cell in this column)
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'enabled' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions',
+			title: $t('table.col.actions'),
 			// Auto-size to content (widest cell in this column)
 			align: 'right' as const,
 			cellComponent: ActionsCell
@@ -260,7 +253,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 				type: 'custom' as const,
 				value: (item: any) => ({
 					variant: item.enabled ? 'success' : 'error',
-					text: item.enabled ? 'Enabled' : 'Disabled'
+					text: item.enabled ? $t('table.enabled') : $t('table.disabled')
 				})
 			}
 		],
@@ -302,15 +295,15 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 </script>
 
 <svelte:head>
-	<title>Pools - GARM</title>
+	<title>{$t('pool.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Pools"
-		description="Manage runner pools across all entities"
-		actionLabel="Add Pool"
+		title={$t('pool.title')}
+		description={$t('pool.description')}
+		actionLabel={$t('pool.add')}
 		on:action={openCreateModal}
 	/>
 
@@ -320,7 +313,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search by entity name..."
+		searchPlaceholder={$t('pool.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -356,8 +349,8 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 
 {#if showDeleteModal && selectedPool}
 	<DeleteModal
-		title="Delete Pool"
-		message="Are you sure you want to delete this pool? This action cannot be undone and will remove all associated runners."
+		title={$t('pool.deleteTitle')}
+		message={$t('pool.deleteMessage')}
 		itemName={`Pool ${selectedPool.id!.slice(0, 8)}... (${getEntityName(selectedPool, $eagerCache)})`}
 		on:close={() => { showDeleteModal = false; selectedPool = null; }}
 		on:confirm={handleDeletePool}
@@ -368,7 +361,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell, PoolEnt
 {#if loadingPoolDetails}
 	<Modal on:close={() => {/* Prevent closing during load */}}>
 		<div class="p-6">
-			<LoadingState message="Loading pool details..." />
+			<LoadingState message={$t('pool.loadingDetails')} />
 		</div>
 	</Modal>
 {/if}

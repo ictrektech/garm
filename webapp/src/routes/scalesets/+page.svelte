@@ -10,6 +10,7 @@
 	import LoadingState from '$lib/components/LoadingState.svelte';
 	import { eagerCache, eagerCacheManager } from '$lib/stores/eager-cache.js';
 	import { toastStore } from '$lib/stores/toast.js';
+	import { t } from '$lib/i18n';
 	import { getEntityName, filterEntities } from '$lib/utils/common.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import DataTable from '$lib/components/DataTable.svelte';
@@ -56,10 +57,7 @@
 			// No need to reload - eager cache websocket will handle the update
 			showCreateModal = false;
 			// Note: We don't have access to the created scale set data here
-			toastStore.success(
-				'Scale Set Created',
-				'Scale set has been created successfully.'
-			);
+			toastStore.success($t('scaleset.created'), $t('scaleset.createdBody'));
 		} catch (err) {
 			error = extractAPIError(err);
 			throw err; // Let the modal handle the error
@@ -72,15 +70,15 @@
 			await garmApi.updateScaleSet(selectedScaleSet.id!, params);
 			// No need to reload - eager cache websocket will handle the update
 			toastStore.success(
-				'Scale Set Updated',
-				`Scale set ${selectedScaleSet.name} has been updated successfully.`
+				$t('scaleset.updated'),
+				$t('scaleset.updatedBody', { name: selectedScaleSet.name })
 			);
 			showUpdateModal = false;
 			selectedScaleSet = null;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
 			toastStore.error(
-				'Update Failed',
+				$t('scaleset.updateFailed'),
 				errorMessage
 			);
 			throw err; // Let the modal handle the error too
@@ -93,12 +91,12 @@
 			await garmApi.deleteScaleSet(selectedScaleSet.id!);
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Scale Set Deleted',
-				`Scale set ${selectedScaleSet.name} has been deleted successfully.`
+				$t('scaleset.deleted'),
+				$t('scaleset.deletedBody', { name: selectedScaleSet.name })
 			);
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error('Delete Failed', errorMessage);
+			toastStore.error($t('scaleset.deleteFailed'), errorMessage);
 		} finally {
 			showDeleteModal = false;
 			selectedScaleSet = null;
@@ -120,7 +118,7 @@
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
 			toastStore.error(
-				'Failed to Load Scale Set Details',
+				$t('scaleset.loadDetailsFailed'),
 				errorMessage
 			);
 		} finally {
@@ -165,16 +163,16 @@
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'name', 
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'scaleset' }
 		},
 		{
 			key: 'image',
-			title: 'Image',
+			title: $t('table.col.image'),
 			flexible: true,
 			cellComponent: GenericCell,
 			cellProps: {
@@ -185,35 +183,35 @@
 		},
 		{ 
 			key: 'provider', 
-			title: 'Provider',
+			title: $t('table.col.provider'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'provider_name' }
 		},
 		{ 
 			key: 'flavor', 
-			title: 'Flavor',
+			title: $t('table.col.flavor'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'flavor' }
 		},
 		{ 
 			key: 'entity', 
-			title: 'Entity',
+			title: $t('table.col.entity'),
 			cellComponent: PoolEntityCell
 		},
 		{ 
 			key: 'endpoint', 
-			title: 'Endpoint',
+			title: $t('table.col.endpoint'),
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'status', 
-			title: 'Status',
+			title: $t('table.col.status'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'enabled' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell
 		}
@@ -236,7 +234,7 @@
 				type: 'custom' as const,
 				value: (item: any) => ({
 					variant: item.enabled ? 'success' : 'error',
-					text: item.enabled ? 'Enabled' : 'Disabled'
+					text: item.enabled ? $t('table.enabled') : $t('table.disabled')
 				})
 			}
 		],
@@ -278,15 +276,15 @@
 </script>
 
 <svelte:head>
-	<title>Scale Sets - GARM</title>
+	<title>{$t('scaleset.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Scale Sets"
-		description="Manage GitHub runner scale sets"
-		actionLabel="Add Scale Set"
+		title={$t('scaleset.title')}
+		description={$t('scaleset.description')}
+		actionLabel={$t('scaleset.add')}
 		on:action={openCreateModal}
 	/>
 
@@ -296,7 +294,7 @@
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search by entity name..."
+		searchPlaceholder={$t('scaleset.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -332,8 +330,8 @@
 
 {#if showDeleteModal && selectedScaleSet}
 	<DeleteModal
-		title="Delete Scale Set"
-		message="Are you sure you want to delete this scale set? This action cannot be undone and will remove all associated runners."
+		title={$t('scaleset.deleteTitle')}
+		message={$t('scaleset.deleteMessage')}
 		itemName={`Scale Set ${selectedScaleSet.name} (${getEntityName(selectedScaleSet)})`}
 		on:close={() => { showDeleteModal = false; selectedScaleSet = null; }}
 		on:confirm={handleDeleteScaleSet}
@@ -344,7 +342,7 @@
 {#if loadingScaleSetDetails}
 	<Modal on:close={() => {/* Prevent closing during load */}}>
 		<div class="p-6">
-			<LoadingState message="Loading scale set details..." />
+			<LoadingState message={$t('scaleset.loadingDetails')} />
 		</div>
 	</Modal>
 {/if}

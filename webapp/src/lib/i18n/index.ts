@@ -38,7 +38,7 @@ export function normalizeLocale(value?: string | null): LocaleCode | null {
 	return null;
 }
 
-type Vars = Record<string, string | number>;
+type Vars = Record<string, string | number | undefined>;
 
 function lookup(code: LocaleCode, key: string): string | undefined {
 	return MESSAGES[code][key] ?? MESSAGES['en-US'][key];
