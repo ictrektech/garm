@@ -15,6 +15,7 @@
 	import { EntityCell, GenericCell, ActionsCell } from '$lib/components/cells';
 	import { isCurrentUserAdmin } from '$lib/utils/jwt';
 	import { eagerCache, eagerCacheManager } from '$lib/stores/eager-cache';
+	import { t } from '$lib/i18n';
 
 	let templates: Template[] = [];
 	let error = '';
@@ -79,8 +80,8 @@
 
 			toastStore.add({
 				type: 'success',
-				title: 'Template deleted',
-				message: `Template "${selectedTemplate.name}" has been deleted successfully.`
+				title: $t('template.deleted'),
+				message: $t('template.deletedBody', { name: selectedTemplate.name })
 			});
 
 			showDeleteModal = false;
@@ -89,7 +90,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Failed to delete template',
+				title: $t('template.deleteFailed'),
 				message: errorMsg
 			});
 		}
@@ -103,8 +104,8 @@
 		if (!template.id) {
 			toastStore.add({
 				type: 'error',
-				title: 'Error',
-				message: 'Template ID is missing'
+				title: $t('common.error'),
+				message: $t('template.missingId')
 			});
 			return;
 		}
@@ -129,8 +130,8 @@
 
 			toastStore.add({
 				type: 'success',
-				title: 'Templates restored',
-				message: 'System templates have been restored successfully.'
+				title: $t('template.restored'),
+				message: $t('template.restoredBody')
 			});
 
 			showRestoreModal = false;
@@ -141,7 +142,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Failed to restore templates',
+				title: $t('template.restoreFailed'),
 				message: errorMsg
 			});
 		}
@@ -157,7 +158,7 @@
 			case 'gitea':
 				return { color: 'green', text: 'Gitea' };
 			default:
-				return { color: 'gray', text: forgeType || 'Unknown' };
+				return { color: 'gray', text: forgeType || $t('common.unknown') };
 		}
 	}
 
@@ -172,40 +173,40 @@
 		}
 	}
 
-	const columns = [
+	$: columns = [
 		{
 			key: 'name',
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'template' }
 		},
 		{
 			key: 'description',
-			title: 'Description',
+			title: $t('table.col.description'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'description', type: 'description' }
 		},
 		{
 			key: 'forge_type',
-			title: 'Forge Type',
+			title: $t('table.col.forgeType'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'forge_type' }
 		},
 		{
 			key: 'os_type',
-			title: 'OS Type',
+			title: $t('table.col.osType'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'os_type' }
 		},
 		{
 			key: 'owner_id',
-			title: 'Owner',
+			title: $t('table.col.owner'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'owner_id' }
 		},
 		{
 			key: 'actions',
-			title: 'Actions',
+			title: $t('table.col.actions'),
 			align: 'right' as const,
 			cellComponent: ActionsCell,
 			cellProps: (item: any) => {
@@ -215,16 +216,16 @@
 				const actions = [];
 
 				// Always show clone button
-				actions.push({ type: 'copy' as const, title: 'Clone', ariaLabel: 'Clone template', action: 'clone' as const });
+				actions.push({ type: 'copy' as const, title: $t('table.clone'), action: 'clone' as const });
 
 				// Show edit button if: user is admin OR it's a user template (non-system)
 				if (isAdmin || !isSystemTemplate) {
-					actions.push({ type: 'edit' as const, title: 'Edit', ariaLabel: 'Edit template', action: 'edit' as const });
+					actions.push({ type: 'edit' as const, title: $t('table.edit'), action: 'edit' as const });
 				}
 
 				// Show delete button if: user is admin OR it's a user template (non-system)
 				if (isAdmin || !isSystemTemplate) {
-					actions.push({ type: 'delete' as const, title: 'Delete', ariaLabel: 'Delete template', action: 'delete' as const });
+					actions.push({ type: 'delete' as const, title: $t('table.delete'), action: 'delete' as const });
 				}
 
 				return { actions };
@@ -287,19 +288,19 @@
 		} catch (err) {
 			// Cache error is already handled by the eager cache system
 			console.error('Failed to load templates:', err);
-			error = err instanceof Error ? err.message : 'Failed to load templates';
+			error = err instanceof Error ? err.message : $t('template.loadFailed');
 		}
 	});
 </script>
 
 <svelte:head>
-	<title>Runner Install Templates - GARM</title>
+	<title>{$t('template.pageTitle')}</title>
 </svelte:head>
 
 <PageHeader
-	title="Runner Install Templates"
-	description="Manage templates for configuring runner software installation. These templates can be set on pools or scale sets."
-	actionLabel="Create Template"
+	title={$t('template.title')}
+	description={$t('template.description')}
+	actionLabel={$t('template.add')}
 	showAction={true}
 	on:action={openCreateModal}
 >
@@ -310,7 +311,7 @@
 				icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />'
 				on:click={openRestoreModal}
 			>
-				Restore System Templates
+				{$t('template.restore')}
 			</Button>
 		{/if}
 	</svelte:fragment>
@@ -326,14 +327,14 @@
 			</div>
 			<div class="ml-3">
 				<h3 class="text-sm font-medium text-red-800 dark:text-red-200">
-					Error loading templates
+					{$t('template.errorLoading')}
 				</h3>
 				<div class="mt-2 text-sm text-red-700 dark:text-red-300">
 					{error || cacheError}
 				</div>
 				<div class="mt-4">
 					<ActionButton variant="secondary" size="sm" on:click={retryLoadTemplates}>
-						Try Again
+						{$t('template.tryAgain')}
 					</ActionButton>
 				</div>
 			</div>
@@ -347,7 +348,7 @@
 	{loading}
 	{error}
 	{searchTerm}
-	searchPlaceholder="Search templates by name, description, type..."
+	searchPlaceholder={$t('template.searchPlaceholder')}
 	{currentPage}
 	{perPage}
 	{totalPages}
@@ -378,8 +379,8 @@
 <!-- Delete Template Modal -->
 {#if showDeleteModal && selectedTemplate}
 	<DeleteModal
-		title="Delete Template"
-		message="Are you sure you want to delete this template? This action cannot be undone."
+		title={$t('template.deleteTitle')}
+		message={$t('template.deleteMessage')}
 		itemName={selectedTemplate.name}
 		on:close={() => { showDeleteModal = false; selectedTemplate = null; }}
 		on:confirm={handleDeleteTemplate}
@@ -389,10 +390,10 @@
 <!-- Restore Templates Modal -->
 {#if showRestoreModal}
 	<DeleteModal
-		title="Restore System Templates"
-		message="This will restore all system templates from the default configuration. Any missing system templates will be created, and any changes made to existing system templates will be overwritten with the default content."
+		title={$t('template.restoreTitle')}
+		message={$t('template.restoreMessage')}
 		itemName=""
-		confirmLabel="Restore Templates"
+		confirmLabel={$t('template.restoreConfirm')}
 		danger={false}
 		on:close={() => showRestoreModal = false}
 		on:confirm={handleRestoreTemplates}

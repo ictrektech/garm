@@ -5,6 +5,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import { toastStore } from '$lib/stores/toast.js';
 	import { isCurrentUserAdmin } from '$lib/utils/jwt';
+	import { t } from '$lib/i18n';
 
 	// One card per provider. Only external providers that speak the V-Scheduler
 	// config format get a form; the rest state why they have none.
@@ -156,8 +157,8 @@
 </script>
 
 <PageHeader
-	title="Providers"
-	description="Runner settings that garm passes to external providers. The service token is stored on the server and never shown again."
+	title={$t('providers.title')}
+	description={$t('providers.description')}
 />
 
 {#if !admin}
@@ -192,7 +193,7 @@
 									? 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
 									: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-200'}"
 						>
-							{state.config.token_configured ? 'Configured' : 'No token'}
+							{state.config.token_configured ? $t('providers.configured') : $t('providers.noToken')}
 						</span>
 					{/if}
 				</div>
@@ -211,7 +212,7 @@
 					{/if}
 					<div class="mt-4 grid gap-4 sm:grid-cols-2">
 						<label class="block text-sm">
-							<span class="font-medium text-gray-700 dark:text-gray-300">Scheduler base URL</span>
+							<span class="font-medium text-gray-700 dark:text-gray-300">{$t('providers.schedulerBaseUrl')}</span>
 							<input
 								type="text"
 								bind:value={state.baseUrl}
@@ -220,7 +221,7 @@
 							/>
 						</label>
 						<div class="block text-sm">
-							<span class="font-medium text-gray-700 dark:text-gray-300">Service token</span>
+							<span class="font-medium text-gray-700 dark:text-gray-300">{$t('providers.serviceToken')}</span>
 							{#if state.config.token_configured && !state.replacingToken}
 								<div
 									class="mt-1 flex flex-wrap items-center gap-3 rounded-md border border-gray-300 bg-gray-50 px-3 py-2 dark:border-gray-600 dark:bg-gray-900/40"
@@ -242,7 +243,7 @@
 									type="password"
 									bind:value={state.token}
 									autocomplete="new-password"
-									placeholder={state.config.token_configured ? 'Paste the new token' : 'Paste the token from V-Scheduler'}
+									placeholder={state.config.token_configured ? $t('providers.newToken') : $t('providers.tokenFromScheduler')}
 									class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
 								/>
 								{#if state.config.token_configured}
@@ -266,7 +267,7 @@
 							{/if}
 						</div>
 						<label class="block text-sm">
-							<span class="font-medium text-gray-700 dark:text-gray-300">Runner image repository</span>
+							<span class="font-medium text-gray-700 dark:text-gray-300">{$t('providers.imageRepo')}</span>
 							<input
 								type="text"
 								bind:value={state.imageRepository}
@@ -275,7 +276,7 @@
 							/>
 						</label>
 						<label class="block text-sm">
-							<span class="font-medium text-gray-700 dark:text-gray-300">Runner image tag</span>
+							<span class="font-medium text-gray-700 dark:text-gray-300">{$t('providers.imageTag')}</span>
 							<input
 								type="text"
 								bind:value={state.imageTag}
@@ -293,26 +294,26 @@
 							disabled={!admin || state.testing || state.saving}
 							on:click={() => test(index)}
 						>
-							{state.testing ? 'Testing…' : 'Test'}
+							{state.testing ? $t('providers.testing') : $t('providers.test')}
 						</Button>
 						<Button variant="primary" disabled={!admin || state.saving} on:click={() => save(index)}>
-							{state.saving ? 'Saving…' : 'Save'}
+							{state.saving ? $t('providers.saving') : $t('providers.save')}
 						</Button>
 					</div>
 				{/if}
 			</section>
 		{:else}
-			<p class="text-sm text-gray-500 dark:text-gray-400">No providers are configured.</p>
+			<p class="text-sm text-gray-500 dark:text-gray-400">{$t('providers.none')}</p>
 		{/each}
 	</div>
 {/if}
 
 <div class="mt-8 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-gray-700 dark:bg-gray-800/60 dark:text-gray-300">
-	<p class="font-medium text-gray-800 dark:text-gray-200">Where the token comes from</p>
+	<p class="font-medium text-gray-800 dark:text-gray-200">{$t('providers.tokenSourceTitle')}</p>
 	<ol class="mt-2 list-decimal space-y-1 pl-5">
 		<li>In V-Scheduler, open Node management → Service credentials.</li>
-		<li>Create a credential for garm and copy it. It is shown once.</li>
-		<li>Grant targets and repositories to garm. The pool fails with 403 until you do.</li>
-		<li>Paste the token here and save.</li>
+		<li>{$t('providers.tokenStep1')}</li>
+		<li>{$t('providers.tokenStep2')}</li>
+		<li>{$t('providers.tokenStep3')}</li>
 	</ol>
 </div>
