@@ -93,7 +93,41 @@ const zhTW: Record<string, string> = {
 		'此操作將建立管理員使用者、產生唯一的控制器 ID，並設定本 GARM 安裝所需的 URL。',
 	'init.footnoteWarning': '請務必記住這些憑證，遺失後無法復原。',
 	'init.toastTitle': 'GARM 已初始化',
-	'init.toastBody': 'GARM 初始化成功，歡迎使用！'
+	'init.toastBody': 'GARM 初始化成功，歡迎使用！',
+
+	// 儀表板
+	'dashboard.pageTitle': '儀表板 - GARM',
+	'dashboard.heading': '儀表板',
+	'dashboard.welcome': '歡迎使用 GARM - GitHub Actions 執行器管理程式',
+	'dashboard.setupWizard': '設定精靈',
+	'dashboard.connecting': '正在連線至即時指標...',
+	'dashboard.unavailable': '即時指標無法使用',
+	'dashboard.stale': 'WebSocket 連線已中斷，儀表板資料可能已過期，正在自動重新連線...',
+	'dashboard.runnerStatus': '執行器狀態',
+	'dashboard.noInstances': '目前沒有執行中的執行器。使用設定精靈建立第一個執行器資源池。',
+	'dashboard.entities': '實體',
+	'dashboard.repos': '儲存庫',
+	'dashboard.orgs': '組織',
+	'dashboard.noEntities': '尚未設定任何實體。',
+	'dashboard.poolCapacity': '資源池容量',
+	'dashboard.noPools': '沒有使用中的資源池。',
+	'dashboard.poolManagerRunning': '資源池管理器運作中',
+	'dashboard.poolManagerError': '資源池管理器異常',
+	'dashboard.poolCount.one': '{count} 個資源池',
+	'dashboard.poolCount.other': '{count} 個資源池',
+	'dashboard.scaleSetCount.one': '{count} 個規模集',
+	'dashboard.scaleSetCount.other': '{count} 個規模集',
+	'dashboard.noPoolsShort': '無資源池',
+	'entity.repoShort': '儲存庫',
+	'entity.orgShort': '組織',
+	'entity.entShort': '企業',
+	'dashboard.instances': '執行器執行個體',
+	'runnerState.active': '{count} 個活躍',
+	'runnerState.idle': '{count} 個閒置',
+	'runnerState.pending': '{count} 個等待中',
+	'runnerState.offline': '{count} 個離線',
+	'runnerState.other': '{count} 個其他',
+	'common.viewAll': '檢視全部'
 };
 
 export default zhTW;

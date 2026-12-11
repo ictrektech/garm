@@ -7,6 +7,7 @@
 	import ControllerInfoCard from '$lib/components/ControllerInfoCard.svelte';
 	import Badge from '$lib/components/Badge.svelte';
 	import type { ControllerInfo } from '$lib/api/generated/api.js';
+	import { t } from '$lib/i18n';
 
 	let stats = {
 		repositories: 0,
@@ -250,9 +251,10 @@
 
 	function formatEntityCounts(poolCount: number, scaleSetCount: number): string {
 		const parts: string[] = [];
-		if (poolCount > 0) parts.push(`${poolCount} ${poolCount === 1 ? 'pool' : 'pools'}`);
-		if (scaleSetCount > 0) parts.push(`${scaleSetCount} ${scaleSetCount === 1 ? 'scale set' : 'scale sets'}`);
-		return parts.length > 0 ? parts.join(', ') : 'no pools';
+		if (poolCount > 0) parts.push($t('dashboard.poolCount', { count: poolCount }));
+		if (scaleSetCount > 0)
+			parts.push($t('dashboard.scaleSetCount', { count: scaleSetCount }));
+		return parts.length > 0 ? parts.join(', ') : $t('dashboard.noPoolsShort');
 	}
 
 	function getEntityIcon(type: string): string {
@@ -276,17 +278,17 @@
 	$: totalInstances = statusBreakdown.active + statusBreakdown.idle + statusBreakdown.offline + statusBreakdown.pending + statusBreakdown.other;
 
 	$: statCards = [
-		{ title: 'Repositories', value: stats.repositories, key: 'repositories', href: resolve('/repositories'),
+		{ titleKey: 'nav.repositories', value: stats.repositories, key: 'repositories', href: resolve('/repositories'),
 		  icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', color: 'blue' },
-		{ title: 'Organizations', value: stats.organizations, key: 'organizations', href: resolve('/organizations'),
+		{ titleKey: 'nav.organizations', value: stats.organizations, key: 'organizations', href: resolve('/organizations'),
 		  icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z', color: 'green' },
-		{ title: 'Enterprises', value: stats.enterprises, key: 'enterprises', href: resolve('/enterprises'),
+		{ titleKey: 'nav.enterprises', value: stats.enterprises, key: 'enterprises', href: resolve('/enterprises'),
 		  icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4', color: 'purple' },
-		{ title: 'Pools', value: stats.pools, key: 'pools', href: resolve('/pools'),
+		{ titleKey: 'nav.pools', value: stats.pools, key: 'pools', href: resolve('/pools'),
 		  icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10', color: 'indigo' },
-		{ title: 'Scale Sets', value: stats.scalesets, key: 'scalesets', href: resolve('/scalesets'),
+		{ titleKey: 'nav.scalesets', value: stats.scalesets, key: 'scalesets', href: resolve('/scalesets'),
 		  icon: 'M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4', color: 'teal' },
-		{ title: 'Instances', value: stats.instances, key: 'instances', href: resolve('/instances'),
+		{ titleKey: 'dashboard.instances', value: stats.instances, key: 'instances', href: resolve('/instances'),
 		  icon: 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z', color: 'yellow' }
 	];
 
@@ -304,16 +306,16 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard - GARM</title>
+	<title>{$t('dashboard.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<div class="flex items-start justify-between">
 		<div>
-			<h1 class="text-2xl font-bold text-gray-900 dark:text-white">Dashboard</h1>
+			<h1 class="text-2xl font-bold text-gray-900 dark:text-white">{$t('dashboard.heading')}</h1>
 			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-				Welcome to GARM - GitHub Actions Runner Manager
+				{$t('dashboard.welcome')}
 			</p>
 		</div>
 		<a
@@ -323,7 +325,7 @@
 			<svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
 			</svg>
-			Setup Wizard
+			{$t('dashboard.setupWizard')}
 		</a>
 	</div>
 
@@ -335,14 +337,14 @@
 					<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
 					<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
 				</svg>
-				<p class="text-sm text-yellow-700 dark:text-yellow-300">Connecting to live metrics...</p>
+				<p class="text-sm text-yellow-700 dark:text-yellow-300">{$t('dashboard.connecting')}</p>
 			{:else}
 				<svg class="w-5 h-5 text-red-500 dark:text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4.5c-.77-.833-2.694-.833-3.464 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z" />
 				</svg>
 				<div>
-					<p class="text-sm font-medium text-red-700 dark:text-red-300">Live metrics unavailable</p>
-					<p class="text-xs text-red-600 dark:text-red-400">WebSocket connection lost. Dashboard data may be stale. Reconnecting automatically...</p>
+					<p class="text-sm font-medium text-red-700 dark:text-red-300">{$t('dashboard.unavailable')}</p>
+					<p class="text-xs text-red-600 dark:text-red-400">{$t('dashboard.stale')}</p>
 				</div>
 			{/if}
 		</div>
@@ -362,7 +364,7 @@
 						</svg>
 					</div>
 					<div class="min-w-0">
-						<p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">{card.title}</p>
+						<p class="text-xs font-medium text-gray-500 dark:text-gray-400 truncate">{$t(card.titleKey)}</p>
 						<p class="text-lg font-semibold text-gray-900 dark:text-white" data-stat={card.key}>{card.value}</p>
 					</div>
 				</div>
@@ -372,7 +374,7 @@
 
 	<!-- Runner Status -->
 	<div class="bg-white dark:bg-gray-800 shadow rounded-lg p-5 {!metricsConnected ? 'opacity-50 pointer-events-none' : ''}" class:transition-opacity={true}>
-		<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">Runner Status</h3>
+		<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-4">{$t('dashboard.runnerStatus')}</h3>
 
 		{#if totalInstances > 0}
 			<div class="w-full h-4 rounded-full bg-gray-100 dark:bg-gray-700 overflow-hidden flex">
@@ -380,35 +382,35 @@
 					<div
 						class="bg-green-500 dark:bg-green-400 transition-all duration-500"
 						style="width: {(statusBreakdown.active / totalInstances) * 100}%"
-						title="{statusBreakdown.active} active"
+						title={$t('runnerState.active', { count: statusBreakdown.active })}
 					></div>
 				{/if}
 				{#if statusBreakdown.idle > 0}
 					<div
 						class="bg-blue-400 dark:bg-blue-400 transition-all duration-500"
 						style="width: {(statusBreakdown.idle / totalInstances) * 100}%"
-						title="{statusBreakdown.idle} idle"
+						title={$t('runnerState.idle', { count: statusBreakdown.idle })}
 					></div>
 				{/if}
 				{#if statusBreakdown.pending > 0}
 					<div
 						class="bg-purple-400 dark:bg-purple-400 transition-all duration-500"
 						style="width: {(statusBreakdown.pending / totalInstances) * 100}%"
-						title="{statusBreakdown.pending} pending"
+						title={$t('runnerState.pending', { count: statusBreakdown.pending })}
 					></div>
 				{/if}
 				{#if statusBreakdown.offline > 0}
 					<div
 						class="bg-red-500 dark:bg-red-400 transition-all duration-500"
 						style="width: {(statusBreakdown.offline / totalInstances) * 100}%"
-						title="{statusBreakdown.offline} offline"
+						title={$t('runnerState.offline', { count: statusBreakdown.offline })}
 					></div>
 				{/if}
 				{#if statusBreakdown.other > 0}
 					<div
 						class="bg-gray-400 dark:bg-gray-500 transition-all duration-500"
 						style="width: {(statusBreakdown.other / totalInstances) * 100}%"
-						title="{statusBreakdown.other} other"
+						title={$t('runnerState.other', { count: statusBreakdown.other })}
 					></div>
 				{/if}
 			</div>
@@ -417,36 +419,36 @@
 				{#if statusBreakdown.active > 0}
 					<span class="flex items-center">
 						<span class="w-2.5 h-2.5 rounded-full bg-green-500 dark:bg-green-400 mr-1.5"></span>
-						<span class="text-gray-600 dark:text-gray-300">{statusBreakdown.active} Active</span>
+						<span class="text-gray-600 dark:text-gray-300">{$t('runnerState.active', { count: statusBreakdown.active })}</span>
 					</span>
 				{/if}
 				{#if statusBreakdown.idle > 0}
 					<span class="flex items-center">
 						<span class="w-2.5 h-2.5 rounded-full bg-blue-400 dark:bg-blue-400 mr-1.5"></span>
-						<span class="text-gray-600 dark:text-gray-300">{statusBreakdown.idle} Idle</span>
+						<span class="text-gray-600 dark:text-gray-300">{$t('runnerState.idle', { count: statusBreakdown.idle })}</span>
 					</span>
 				{/if}
 				{#if statusBreakdown.pending > 0}
 					<span class="flex items-center">
 						<span class="w-2.5 h-2.5 rounded-full bg-purple-400 dark:bg-purple-400 mr-1.5"></span>
-						<span class="text-gray-600 dark:text-gray-300">{statusBreakdown.pending} Pending</span>
+						<span class="text-gray-600 dark:text-gray-300">{$t('runnerState.pending', { count: statusBreakdown.pending })}</span>
 					</span>
 				{/if}
 				{#if statusBreakdown.offline > 0}
 					<span class="flex items-center">
 						<span class="w-2.5 h-2.5 rounded-full bg-red-500 dark:bg-red-400 mr-1.5"></span>
-						<span class="text-gray-600 dark:text-gray-300">{statusBreakdown.offline} Offline</span>
+						<span class="text-gray-600 dark:text-gray-300">{$t('runnerState.offline', { count: statusBreakdown.offline })}</span>
 					</span>
 				{/if}
 				{#if statusBreakdown.other > 0}
 					<span class="flex items-center">
 						<span class="w-2.5 h-2.5 rounded-full bg-gray-400 dark:bg-gray-500 mr-1.5"></span>
-						<span class="text-gray-600 dark:text-gray-300">{statusBreakdown.other} Other</span>
+						<span class="text-gray-600 dark:text-gray-300">{$t('runnerState.other', { count: statusBreakdown.other })}</span>
 					</span>
 				{/if}
 			</div>
 		{:else}
-			<p class="text-sm text-gray-500 dark:text-gray-400">No instances running. Use the Setup Wizard to create your first runner pool.</p>
+			<p class="text-sm text-gray-500 dark:text-gray-400">{$t('dashboard.noInstances')}</p>
 		{/if}
 	</div>
 
@@ -455,13 +457,13 @@
 		<!-- Entities -->
 		<div class="bg-white dark:bg-gray-800 shadow rounded-lg p-5">
 			<div class="flex items-center justify-between mb-4">
-				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Entities</h3>
+				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{$t('dashboard.entities')}</h3>
 				<div class="flex space-x-2 text-xs">
-					<a href={resolve('/repositories')} class="text-blue-600 dark:text-blue-400 hover:underline">Repos</a>
+					<a href={resolve('/repositories')} class="text-blue-600 dark:text-blue-400 hover:underline">{$t('dashboard.repos')}</a>
 					<span class="text-gray-300 dark:text-gray-600">|</span>
-					<a href={resolve('/organizations')} class="text-blue-600 dark:text-blue-400 hover:underline">Orgs</a>
+					<a href={resolve('/organizations')} class="text-blue-600 dark:text-blue-400 hover:underline">{$t('dashboard.orgs')}</a>
 					<span class="text-gray-300 dark:text-gray-600">|</span>
-					<a href={resolve('/enterprises')} class="text-blue-600 dark:text-blue-400 hover:underline">Enterprises</a>
+					<a href={resolve('/enterprises')} class="text-blue-600 dark:text-blue-400 hover:underline">{$t('nav.enterprises')}</a>
 				</div>
 			</div>
 
@@ -477,25 +479,25 @@
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={getEntityIcon(entity.type)}></path>
 								</svg>
 								<span class="text-sm font-medium text-gray-900 dark:text-white truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">{entity.name}</span>
-								<Badge variant={getEntityTypeBadge(entity.type)} size="sm" text={{ repository: 'repo', organization: 'org', enterprise: 'ent' }[entity.type] || entity.type} />
+								<Badge variant={getEntityTypeBadge(entity.type)} size="sm" text={{ repository: $t('entity.repoShort'), organization: $t('entity.orgShort'), enterprise: $t('entity.entShort') }[entity.type] || entity.type} />
 							</div>
 							<div class="flex items-center space-x-2 flex-shrink-0 ml-2">
 								<span class="text-xs text-gray-500 dark:text-gray-400">{formatEntityCounts(entity.poolCount, entity.scaleSetCount)}</span>
-								<span class="w-2 h-2 rounded-full {entity.healthy ? 'bg-green-500' : 'bg-red-500'}" title={entity.healthy ? 'Pool manager running' : 'Pool manager error'}></span>
+								<span class="w-2 h-2 rounded-full {entity.healthy ? 'bg-green-500' : 'bg-red-500'}" title={entity.healthy ? $t('dashboard.poolManagerRunning') : $t('dashboard.poolManagerError')}></span>
 							</div>
 						</a>
 					{/each}
 				</div>
 			{:else}
-				<p class="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">No entities configured yet.</p>
+				<p class="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{$t('dashboard.noEntities')}</p>
 			{/if}
 		</div>
 
 		<!-- Pool Capacity -->
 		<div class="bg-white dark:bg-gray-800 shadow rounded-lg p-5">
 			<div class="flex items-center justify-between mb-4">
-				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Pool Capacity</h3>
-				<a href={resolve('/pools')} class="text-xs text-blue-600 dark:text-blue-400 hover:underline">View All</a>
+				<h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{$t('dashboard.poolCapacity')}</h3>
+				<a href={resolve('/pools')} class="text-xs text-blue-600 dark:text-blue-400 hover:underline">{$t('common.viewAll')}</a>
 			</div>
 
 			{#if poolCapacity.length > 0}
@@ -520,7 +522,7 @@
 					{/each}
 				</div>
 			{:else}
-				<p class="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">No active pools.</p>
+				<p class="text-sm text-gray-500 dark:text-gray-400 py-4 text-center">{$t('dashboard.noPools')}</p>
 			{/if}
 		</div>
 	</div>

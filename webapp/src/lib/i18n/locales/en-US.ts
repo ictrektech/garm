@@ -95,7 +95,43 @@ const enUS: Record<string, string> = {
 		'This will create the admin user, generate a unique controller ID, and configure the required URLs for your GARM installation.',
 	'init.footnoteWarning': 'Make sure to remember these credentials as they cannot be recovered.',
 	'init.toastTitle': 'GARM Initialized',
-	'init.toastBody': 'GARM has been successfully initialized. Welcome!'
+	'init.toastBody': 'GARM has been successfully initialized. Welcome!',
+
+	// Dashboard
+	'dashboard.pageTitle': 'Dashboard - GARM',
+	'dashboard.heading': 'Dashboard',
+	'dashboard.welcome': 'Welcome to GARM - GitHub Actions Runner Manager',
+	'dashboard.setupWizard': 'Setup Wizard',
+	'dashboard.connecting': 'Connecting to live metrics...',
+	'dashboard.unavailable': 'Live metrics unavailable',
+	'dashboard.stale':
+		'WebSocket connection lost. Dashboard data may be stale. Reconnecting automatically...',
+	'dashboard.runnerStatus': 'Runner Status',
+	'dashboard.noInstances':
+		'No instances running. Use the Setup Wizard to create your first runner pool.',
+	'dashboard.entities': 'Entities',
+	'dashboard.repos': 'Repos',
+	'dashboard.orgs': 'Orgs',
+	'dashboard.noEntities': 'No entities configured yet.',
+	'dashboard.poolCapacity': 'Pool Capacity',
+	'dashboard.noPools': 'No active pools.',
+	'dashboard.poolManagerRunning': 'Pool manager running',
+	'dashboard.poolManagerError': 'Pool manager error',
+	'dashboard.poolCount.one': '{count} pool',
+	'dashboard.poolCount.other': '{count} pools',
+	'dashboard.scaleSetCount.one': '{count} scale set',
+	'dashboard.scaleSetCount.other': '{count} scale sets',
+	'dashboard.noPoolsShort': 'no pools',
+	'entity.repoShort': 'repo',
+	'entity.orgShort': 'org',
+	'entity.entShort': 'ent',
+	'runnerState.active': '{count} Active',
+	'runnerState.idle': '{count} Idle',
+	'runnerState.pending': '{count} Pending',
+	'runnerState.offline': '{count} Offline',
+	'runnerState.other': '{count} Other',
+	'dashboard.instances': 'Instances',
+	'common.viewAll': 'View All'
 };
 
 export default enUS;

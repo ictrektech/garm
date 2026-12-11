@@ -40,12 +40,19 @@ export function normalizeLocale(value?: string | null): LocaleCode | null {
 
 type Vars = Record<string, string | number>;
 
+function lookup(code: LocaleCode, key: string): string | undefined {
+	return MESSAGES[code][key] ?? MESSAGES['en-US'][key];
+}
+
 /**
  * Looks a key up in the active locale, then in English, then shows the key
  * itself so a missing translation is visible while developing.
  */
 function translate(code: LocaleCode, key: string, vars?: Vars): string {
-	const text = MESSAGES[code][key] ?? MESSAGES['en-US'][key] ?? key;
+	// Plural: `<key>.one` / `<key>.other`, chosen by `vars.count`.
+	const variant =
+		typeof vars?.count === 'number' ? `${key}.${vars.count === 1 ? 'one' : 'other'}` : '';
+	const text = (variant && lookup(code, variant)) || lookup(code, key) || key;
 	if (!vars) return text;
 	return text.replace(/\{(\w+)\}/g, (match, name: string) =>
 		name in vars ? String(vars[name]) : match
