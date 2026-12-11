@@ -18,6 +18,7 @@
 	import { handleFileInputAsBase64 } from '$lib/utils/file';
 	import Badge from '$lib/components/Badge.svelte';
 	import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '$lib/components/cells';
+	import { t } from '$lib/i18n';
 
 	let loading = true;
 	let credentials: ForgeCredentials[] = [];
@@ -114,7 +115,7 @@
 			// Cache error is already handled by the eager cache system
 			// We don't need to set error here anymore since it's in the cache state
 			console.error('Failed to load credentials:', err);
-			error = err instanceof Error ? err.message : 'Failed to load credentials';
+			error = err instanceof Error ? err.message : $t('credentials.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -307,8 +308,8 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Credentials Created',
-				`Credentials ${formData.name} have been created successfully.`
+				$t('credentials.created'),
+				$t('credentials.createdBody', { name: formData.name })
 			);
 			closeModals();
 		} catch (err) {
@@ -325,8 +326,8 @@
 			// Only proceed if there are changes to apply
 			if (Object.keys(updateParams).length === 0) {
 				toastStore.info(
-					'No Changes',
-					'No fields were modified.'
+					$t('credentials.noChanges'),
+					$t('credentials.noChangesBody')
 				);
 				closeModals();
 				return;
@@ -340,8 +341,8 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Credentials Updated',
-				`Credentials ${editingCredential?.name || 'Unknown'} have been updated successfully.`
+				$t('credentials.updated'),
+				$t('credentials.updatedBody', { name: editingCredential?.name || $t('common.unknown') })
 			);
 			closeModals();
 		} catch (err) {
@@ -361,12 +362,12 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Credentials Deleted',
-				`Credentials ${deletingCredential?.name || 'Unknown'} have been deleted successfully.`
+				$t('credentials.deleted'),
+				$t('credentials.deletedBody', { name: deletingCredential?.name || $t('common.unknown') })
 			);
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error('Delete Failed', errorMessage);
+			toastStore.error($t('common.deleteFailed'), errorMessage);
 		} finally {
 			closeModals();
 		}
@@ -409,33 +410,33 @@
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{
 			key: 'name',
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: EntityCell,
 			cellProps: { field: 'name', entityType: 'credentials' }
 		},
 		{ 
 			key: 'description', 
-			title: 'Description',
+			title: $t('table.col.description'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'description', type: 'description' }
 		},
 		{ 
 			key: 'endpoint', 
-			title: 'Endpoint',
+			title: $t('table.col.endpoint'),
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'auth_type', 
-			title: 'Auth Type',
+			title: $t('table.col.authType'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'custom', statusField: 'auth-type' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell
 		}
@@ -502,15 +503,15 @@
 <svelte:window on:keydown={handleKeydown} />
 
 <svelte:head>
-	<title>Credentials - GARM</title>
+	<title>{$t('credentials.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Credentials"
-		description="Manage authentication credentials for your GitHub and Gitea endpoints."
-		actionLabel="Add Credentials"
+		title={$t('credentials.title')}
+		description={$t('credentials.description')}
+		actionLabel={$t('credentials.add')}
 		on:action={showCreateCredentialsModal}
 	/>
 
@@ -520,7 +521,7 @@
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search credentials by name, description, or endpoint..."
+		searchPlaceholder={$t('credentials.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -550,7 +551,7 @@
 						<div class="flex items-center mt-2 space-x-3">
 							<div class="flex items-center">
 								{@html getForgeIcon(credential.forge_type || 'unknown')}
-								<span class="ml-1 text-xs text-gray-500 dark:text-gray-400">{credential.endpoint?.name || 'Unknown'}</span>
+								<span class="ml-1 text-xs text-gray-500 dark:text-gray-400">{credential.endpoint?.name || $t('common.unknown')}</span>
 							</div>
 						</div>
 					</div>
@@ -588,18 +589,18 @@
 <!-- Create Modal -->
 {#if showCreateModal}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 max-h-screen overflow-y-auto relative z-10" role="document">
 			<div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
 				<div>
 					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-						Add Credentials
+						{$t('credentials.addTitle')}
 					</h3>
 					<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-						Create new authentication credentials
+						{$t('credentials.addSubtitle')}
 					</p>
 				</div>
-				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label="Close modal">
+				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label={$t('common.close')}>
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
@@ -624,7 +625,7 @@
 						on:click={closeModals}
 						class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 					>
-						Cancel
+						{$t('common.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -632,7 +633,7 @@
 						class="px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors
 							{isFormValid ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 					>
-						Create Credentials
+						{$t('credentials.createAction')}
 					</button>
 				</div>
 			</form>
@@ -643,18 +644,18 @@
 <!-- Edit Modal -->
 {#if showEditModal && editingCredential}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-screen overflow-y-auto relative z-10" role="document">
 			<div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
 				<div>
 					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-						Edit Credentials
+						{$t('credentials.editTitle')}
 					</h3>
 					<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-						Update credentials for {editingCredential?.name || 'Unknown'}
+						{$t('credentials.editSubtitle', { name: editingCredential?.name || $t('common.unknown') })}
 					</p>
 				</div>
-				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label="Close modal">
+				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label={$t('common.close')}>
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
@@ -664,7 +665,7 @@
 			<form on:submit|preventDefault={handleUpdateCredentials} class="p-6 space-y-4">
 				<div>
 					<label for="edit_name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Credentials Name <span class="text-red-500">*</span>
+						{$t('form.credentialsName')} <span class="text-red-500">*</span>
 					</label>
 					<input
 						type="text"
@@ -678,7 +679,7 @@
 
 				<div>
 					<label for="edit_description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Description
+						{$t('table.col.description')}
 					</label>
 					<textarea
 						id="edit_description"
@@ -691,7 +692,7 @@
 
 				<div>
 					<label for="edit-endpoint" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Endpoint
+						{$t('table.col.endpoint')}
 					</label>
 					<input
 						type="text"
@@ -700,20 +701,20 @@
 						disabled
 						class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-100 dark:bg-gray-600 text-gray-500 dark:text-gray-400 cursor-not-allowed"
 					/>
-					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Endpoint cannot be changed after creation</p>
+					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{$t('credentials.endpointLocked')}</p>
 				</div>
 
 				<!-- Authentication Type Display -->
 				<div>
 					<span class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Authentication Type
+						{$t('form.authenticationType')}
 					</span>
 					<div class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-100 dark:bg-gray-600">
 						<span class="text-sm font-medium text-gray-700 dark:text-gray-300">
-							{(editingCredential?.['auth-type'] || AuthType.PAT) === AuthType.PAT ? 'Personal Access Token (PAT)' : 'GitHub App'}
+							{(editingCredential?.['auth-type'] || AuthType.PAT) === AuthType.PAT ? $t('credentials.patLabel') : $t('credentials.githubAppLabel')}
 						</span>
 					</div>
-					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Authentication type cannot be changed after creation</p>
+					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{$t('credentials.authLocked')}</p>
 				</div>
 
 				<!-- Credentials Update Checkbox -->
@@ -726,10 +727,10 @@
 							class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 						/>
 						<label for="change_credentials_checkbox" class="ml-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-							I want to change credentials
+							{$t('credentials.changeCredentials')}
 						</label>
 					</div>
-					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Check this box to update authentication credentials</p>
+					<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{$t('credentials.changeCredentialsHelp')}</p>
 				</div>
 
 				<!-- Conditional Credential Fields -->
@@ -738,7 +739,7 @@
 					{#if editingCredential['auth-type'] === AuthType.PAT}
 						<div>
 							<label for="edit_oauth2_token" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-								New Personal Access Token <span class="text-red-500">*</span>
+								{$t('form.personalAccessToken')} <span class="text-red-500">*</span>
 							</label>
 							<input
 								type="password"
@@ -747,7 +748,7 @@
 								required
 								autocomplete="off"
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-								placeholder="Enter new token"
+								placeholder={$t('credentials.tokenPlaceholder')}
 							/>
 						</div>
 					{/if}
@@ -756,7 +757,7 @@
 					{#if editingCredential['auth-type'] === AuthType.APP}
 						<div>
 							<label for="edit_app_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-								App ID <span class="text-red-500">*</span>
+								{$t('form.appId')} <span class="text-red-500">*</span>
 							</label>
 							<input
 								type="text"
@@ -765,13 +766,13 @@
 								required
 								autocomplete="off"
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-								placeholder="Enter new App ID"
+								placeholder={$t('credentials.appIdPlaceholder')}
 							/>
 						</div>
 
 						<div>
 							<label for="edit_installation_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-								App Installation ID <span class="text-red-500">*</span>
+								{$t('form.appInstallationId')} <span class="text-red-500">*</span>
 							</label>
 							<input
 								type="text"
@@ -780,13 +781,13 @@
 								required
 								autocomplete="off"
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-								placeholder="Enter new Installation ID"
+								placeholder={$t('credentials.installationIdPlaceholder')}
 							/>
 						</div>
 
 						<div>
 							<label for="edit_private_key" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-								Private Key <span class="text-red-500">*</span>
+								{$t('form.privateKey')} <span class="text-red-500">*</span>
 							</label>
 							<div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-blue-400 dark:hover:border-blue-400 transition-colors">
 								<input
@@ -802,11 +803,11 @@
 									</svg>
 									<p class="text-sm text-gray-600 dark:text-gray-400">
 										<button type="button" on:click={() => document.getElementById('edit_private_key')?.click()} class="text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 hover:underline cursor-pointer">
-											Choose a new file
+											{$t('credentials.chooseFile')}
 										</button>
-										or drag and drop
+										{$t('credentials.dragDrop')}
 									</p>
-									<p class="text-xs text-gray-500 dark:text-gray-400">PEM, KEY files only. Upload new private key.</p>
+									<p class="text-xs text-gray-500 dark:text-gray-400">{$t('credentials.pemHelp')}</p>
 								</div>
 							</div>
 						</div>
@@ -819,7 +820,7 @@
 						on:click={closeModals}
 						class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 					>
-						Cancel
+						{$t('common.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -827,7 +828,7 @@
 						class="px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors
 							{isEditFormValid() ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 					>
-						Update Credentials
+						{$t('credentials.updateAction')}
 					</button>
 				</div>
 			</form>
@@ -838,7 +839,7 @@
 <!-- Delete Modal -->
 {#if showDeleteModal && deletingCredential}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-xl w-full mx-4 relative z-10" role="document">
 			<div class="px-6 py-4">
 				<div class="flex items-center">
@@ -861,7 +862,7 @@
 					on:click={closeModals}
 					class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 				>
-					Cancel
+					{$t('common.cancel')}
 				</button>
 				<button
 					type="button"

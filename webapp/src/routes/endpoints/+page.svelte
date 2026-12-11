@@ -13,6 +13,7 @@
 	import { extractAPIError } from '$lib/utils/apiError';
 	import DataTable from '$lib/components/DataTable.svelte';
 	import { EndpointCell, ActionsCell, GenericCell } from '$lib/components/cells';
+	import { t } from '$lib/i18n';
 
 	let loading = true;
 	let endpoints: ForgeEndpoint[] = [];
@@ -81,7 +82,7 @@
 			// Cache error is already handled by the eager cache system
 			// We don't need to set error here anymore since it's in the cache state
 			console.error('Failed to load endpoints:', err);
-			error = err instanceof Error ? err.message : 'Failed to load endpoints';
+			error = err instanceof Error ? err.message : $t('endpoint.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -96,33 +97,33 @@
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'name', 
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'name' }
 		},
 		{ 
 			key: 'description', 
-			title: 'Description',
+			title: $t('table.col.description'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'description' }
 		},
 		{ 
 			key: 'api_url', 
-			title: 'API URL',
+			title: $t('table.col.apiUrl'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'api_base_url', fallbackField: 'base_url' }
 		},
 		{ 
 			key: 'forge_type', 
-			title: 'Forge Type',
+			title: $t('table.col.forgeType'),
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell
 		}
@@ -350,8 +351,8 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Endpoint Created',
-				`Endpoint ${formData.name} has been created successfully.`
+				$t('endpoint.created'),
+				$t('endpoint.createdBody', { name: formData.name })
 			);
 			closeModals();
 		} catch (err) {
@@ -382,8 +383,8 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Endpoint Updated',
-				`Endpoint ${editingEndpoint.name} has been updated successfully.`
+				$t('endpoint.updated'),
+				$t('endpoint.updatedBody', { name: editingEndpoint.name })
 			);
 			closeModals();
 		} catch (err) {
@@ -402,12 +403,12 @@
 			}
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Endpoint Deleted',
-				`Endpoint ${deletingEndpoint.name} has been deleted successfully.`
+				$t('endpoint.deleted'),
+				$t('endpoint.deletedBody', { name: deletingEndpoint.name })
 			);
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error('Delete Failed', errorMessage);
+			toastStore.error($t('common.deleteFailed'), errorMessage);
 		}
 		closeModals();
 	}
@@ -421,15 +422,15 @@
 </script>
 
 <svelte:head>
-	<title>Endpoints - GARM</title>
+	<title>{$t('endpoint.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Endpoints"
-		description="Manage your GitHub and Gitea endpoints for runner management."
-		actionLabel="Add Endpoint"
+		title={$t('endpoint.title')}
+		description={$t('endpoint.description')}
+		actionLabel={$t('endpoint.add')}
 		on:action={showCreateEndpointModal}
 	/>
 
@@ -439,7 +440,7 @@
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search endpoints by name, description, or URL..."
+		searchPlaceholder={$t('endpoint.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -497,18 +498,18 @@
 <!-- Create Modal -->
 {#if showCreateModal}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-screen overflow-y-auto relative z-10" role="document">
 			<div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
 				<div>
 					<h3 class="text-lg font-semibold text-gray-900 dark:text-white">
-						Add Endpoint
+						{$t('endpoint.addTitle')}
 					</h3>
 					<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-						Connect to GitHub or Gitea for runner management
+						{$t('endpoint.addSubtitle')}
 					</p>
 				</div>
-				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label="Close modal">
+				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label={$t('common.close')}>
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
@@ -529,7 +530,7 @@
 						on:click={closeModals}
 						class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 					>
-						Cancel
+						{$t('common.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -537,7 +538,7 @@
 						class="px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors
 							{isFormValid ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 					>
-						Create Endpoint
+						{$t('endpoint.createAction')}
 					</button>
 				</div>
 			</form>
@@ -548,7 +549,7 @@
 <!-- Edit Modal -->
 {#if showEditModal && editingEndpoint}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-screen overflow-y-auto relative z-10" role="document">
 			<div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
 				<div>
@@ -556,10 +557,10 @@
 						Edit {editingEndpoint.endpoint_type === 'github' ? 'GitHub' : 'Gitea'} Endpoint
 					</h3>
 					<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-						Update endpoint configuration
+						{$t('endpoint.editSubtitle')}
 					</p>
 				</div>
-				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label="Close modal">
+				<button on:click={closeModals} class="text-gray-400 hover:text-gray-600 dark:text-gray-300 dark:hover:text-gray-100 cursor-pointer" aria-label={$t('common.close')}>
 					<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
 					</svg>
@@ -581,7 +582,7 @@
 						on:click={closeModals}
 						class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 					>
-						Cancel
+						{$t('common.cancel')}
 					</button>
 					<button
 						type="submit"
@@ -589,7 +590,7 @@
 						class="px-4 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors
 							{isFormValid ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 					>
-						Update Endpoint
+						{$t('endpoint.updateAction')}
 					</button>
 				</div>
 			</form>
@@ -600,7 +601,7 @@
 <!-- Delete Modal -->
 {#if showDeleteModal && deletingEndpoint}
 	<div class="fixed inset-0 flex items-center justify-center z-50" role="dialog" aria-modal="true">
-		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label="Close modal"></button>
+		<button class="fixed inset-0 w-full h-full bg-black/30 dark:bg-black/50 cursor-default" on:click={closeModals} aria-label={$t('common.close')}></button>
 		<div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-xl w-full mx-4 relative z-10" role="document">
 			<div class="px-6 py-4">
 				<div class="flex items-center">
@@ -610,9 +611,9 @@
 						</svg>
 					</div>
 					<div class="ml-3">
-						<h3 class="text-lg font-medium text-gray-900 dark:text-white">Delete Endpoint</h3>
+						<h3 class="text-lg font-medium text-gray-900 dark:text-white">{$t('endpoint.deleteTitle')}</h3>
 						<p class="mt-2 text-sm text-gray-500 dark:text-gray-300">
-							Are you sure you want to delete the endpoint "{deletingEndpoint.name}"? This action cannot be undone.
+							{$t('endpoint.deleteMessage', { name: deletingEndpoint.name })}
 						</p>
 					</div>
 				</div>
@@ -623,14 +624,14 @@
 					on:click={closeModals}
 					class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 cursor-pointer"
 				>
-					Cancel
+					{$t('common.cancel')}
 				</button>
 				<button
 					type="button"
 					on:click={handleDeleteEndpoint}
 					class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-md focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 cursor-pointer"
 				>
-					Delete
+					{$t('common.delete')}
 				</button>
 			</div>
 		</div>

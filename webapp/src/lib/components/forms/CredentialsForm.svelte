@@ -3,6 +3,7 @@
 	import type { ForgeEndpoint } from '$lib/api/generated/api.js';
 	import ForgeTypeSelector from '../ForgeTypeSelector.svelte';
 	import { handleFileInputAsBase64 } from '$lib/utils/file';
+	import { t } from '$lib/i18n';
 
 	const AuthType = { PAT: 'pat', APP: 'app' } as const;
 
@@ -68,7 +69,7 @@
 
 <div>
 	<label for="{idPrefix}name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-		Credentials Name <span class="text-red-500">*</span>
+		{$t('form.credentialsName')} <span class="text-red-500">*</span>
 	</label>
 	<input
 		type="text"
@@ -83,7 +84,7 @@
 
 <div>
 	<label for="{idPrefix}description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-		Description
+		{$t('table.col.description')}
 	</label>
 	<textarea
 		id="{idPrefix}description"
@@ -91,7 +92,7 @@
 		rows="2"
 		autocomplete="off"
 		class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-		placeholder="Brief description of these credentials"
+		placeholder={$t('form.credentialsDescriptionPlaceholder')}
 	></textarea>
 </div>
 
@@ -99,7 +100,7 @@
 {#if showEndpointSelector}
 	<div>
 		<label for="{idPrefix}endpoint" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Endpoint <span class="text-red-500">*</span>
+			{$t('table.col.endpoint')} <span class="text-red-500">*</span>
 		</label>
 		<select
 			id="{idPrefix}endpoint"
@@ -108,7 +109,7 @@
 			autocomplete="off"
 			class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
 		>
-			<option value="">Select an endpoint</option>
+			<option value="">{$t('form.selectEndpoint')}</option>
 			{#each filteredEndpoints as endpoint}
 				<option value={endpoint.name}>
 					{endpoint.name} ({endpoint.endpoint_type})
@@ -117,14 +118,14 @@
 		</select>
 		{#if forgeType}
 			<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-				Showing only {forgeType} endpoints
+				{$t('form.showingOnlyForgeEndpoints', { forge: forgeType })}
 			</p>
 		{/if}
 	</div>
 {:else if fixedEndpointName}
 	<div>
 		<label for="{idPrefix}endpoint" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Endpoint
+			{$t('table.col.endpoint')}
 		</label>
 		<input
 			type="text"
@@ -139,7 +140,7 @@
 <!-- Authentication Type -->
 <div role="group" aria-labelledby="{idPrefix}auth-type-heading">
 	<div id="{idPrefix}auth-type-heading" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-		Authentication Type <span class="text-red-500">*</span>
+		{$t('form.authenticationType')} <span class="text-red-500">*</span>
 	</div>
 	<div class="flex space-x-4">
 		<button
@@ -166,7 +167,7 @@
 		</button>
 	</div>
 	{#if forgeType === 'gitea'}
-		<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Gitea only supports PAT authentication</p>
+		<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{$t('form.giteaPatOnly')}</p>
 	{/if}
 </div>
 
@@ -174,7 +175,7 @@
 {#if selectedAuthType === AuthType.PAT}
 	<div>
 		<label for="{idPrefix}token" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Personal Access Token <span class="text-red-500">*</span>
+			{$t('form.personalAccessToken')} <span class="text-red-500">*</span>
 		</label>
 		<input
 			type="password"
@@ -192,7 +193,7 @@
 {#if selectedAuthType === AuthType.APP}
 	<div>
 		<label for="{idPrefix}app-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			App ID <span class="text-red-500">*</span>
+			{$t('form.appId')} <span class="text-red-500">*</span>
 		</label>
 		<input
 			type="text"
@@ -207,7 +208,7 @@
 
 	<div>
 		<label for="{idPrefix}installation-id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			App Installation ID <span class="text-red-500">*</span>
+			{$t('form.appInstallationId')} <span class="text-red-500">*</span>
 		</label>
 		<input
 			type="text"
@@ -222,7 +223,7 @@
 
 	<div>
 		<label for="{idPrefix}private-key" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Private Key <span class="text-red-500">*</span>
+			{$t('form.privateKey')} <span class="text-red-500">*</span>
 		</label>
 		<div class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-4 text-center hover:border-blue-400 dark:hover:border-blue-400 transition-colors">
 			<input

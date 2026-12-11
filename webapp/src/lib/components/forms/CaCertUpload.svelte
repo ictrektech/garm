@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { handleFileInputAsBase64 } from '$lib/utils/file';
+	import { t } from '$lib/i18n';
 
 	const dispatch = createEventDispatcher<{
 		select: { base64: string; fileName: string };
@@ -47,7 +48,7 @@
 
 <div class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
 	<label for={inputId} class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-		CA Certificate Bundle (Optional)
+		{$t('ca.title')}
 	</label>
 	{#if pendingRemoval}
 		<div class="border-2 border-dashed rounded-lg p-4 text-center border-yellow-400 dark:border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20">
@@ -55,9 +56,9 @@
 				<svg class="mx-auto h-8 w-8 text-yellow-500 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
 				</svg>
-				<p class="text-sm font-medium text-yellow-700 dark:text-yellow-300">Will be removed on save</p>
+				<p class="text-sm font-medium text-yellow-700 dark:text-yellow-300">{$t('ca.willBeRemoved')}</p>
 				<button type="button" on:click={() => dispatch('clear')} class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline cursor-pointer">
-					Undo
+					{$t('ca.undo')}
 				</button>
 			</div>
 		</div>
@@ -78,11 +79,11 @@
 					<p class="text-sm font-medium text-green-700 dark:text-green-300">{fileName}</p>
 					<div class="flex justify-center space-x-2">
 						<button type="button" on:click={triggerFileSelect} class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline cursor-pointer">
-							Replace
+							{$t('ca.replace')}
 						</button>
 						<span class="text-xs text-gray-400">&bull;</span>
 						<button type="button" on:click={clearFile} class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 hover:underline cursor-pointer">
-							Remove
+							{$t('ca.remove')}
 						</button>
 					</div>
 				</div>
@@ -91,20 +92,20 @@
 					<svg class="mx-auto h-8 w-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 					</svg>
-					<p class="text-sm font-medium text-green-700 dark:text-green-300">Certificate configured</p>
+					<p class="text-sm font-medium text-green-700 dark:text-green-300">{$t('ca.configured')}</p>
 					<div class="flex justify-center space-x-2">
 						<button type="button" on:click={triggerFileSelect} class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline cursor-pointer">
-							Replace
+							{$t('ca.replace')}
 						</button>
 						{#if showView}
 							<span class="text-xs text-gray-400">&bull;</span>
 							<button type="button" on:click={() => dispatch('view')} class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 hover:underline cursor-pointer">
-								View
+								{$t('table.view')}
 							</button>
 						{/if}
 						<span class="text-xs text-gray-400">&bull;</span>
 						<button type="button" on:click={() => dispatch('remove')} class="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300 hover:underline cursor-pointer">
-							Remove
+							{$t('ca.remove')}
 						</button>
 					</div>
 				</div>
@@ -115,11 +116,11 @@
 					</svg>
 					<p class="text-sm text-gray-600 dark:text-gray-400">
 						<button type="button" on:click={triggerFileSelect} class="text-gray-900 dark:text-white hover:text-gray-700 dark:hover:text-gray-300 hover:underline cursor-pointer">
-							Choose a file
+							{$t('ca.chooseFile')}
 						</button>
-						or drag and drop
+						{$t('ca.dragDrop')}
 					</p>
-					<p class="text-xs text-gray-500 dark:text-gray-400">PEM, CRT, CER, CERT files only</p>
+					<p class="text-xs text-gray-500 dark:text-gray-400">{$t('ca.certHelp')}</p>
 				</div>
 			{/if}
 		</div>

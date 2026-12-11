@@ -16,6 +16,7 @@
 	import { EntityCell, GenericCell, ActionsCell, TagsCell } from '$lib/components/cells';
 	import { formatFileSize, formatDateTime } from '$lib/utils/format';
 	import { websocketStore, type WebSocketEvent } from '$lib/stores/websocket.js';
+	import { t } from '$lib/i18n';
 
 	let objects: FileObject[] = [];
 	let loading = true;
@@ -169,7 +170,7 @@
 			error = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Failed to load objects',
+				title: $t('objects.loadFailed'),
 				message: error
 			});
 		} finally {
@@ -209,8 +210,8 @@
 
 			toastStore.add({
 				type: 'success',
-				title: 'Object deleted',
-				message: `Object "${selectedObject.name}" has been deleted successfully.`
+				title: $t('objects.deleted'),
+				message: $t('objects.deletedBody', { name: selectedObject.name })
 			});
 
 			showDeleteModal = false;
@@ -220,7 +221,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Failed to delete object',
+				title: $t('objects.deleteFailed'),
 				message: errorMsg
 			});
 		}
@@ -256,8 +257,8 @@
 		if (!uploadForm.file || !uploadForm.name.trim()) {
 			toastStore.add({
 				type: 'error',
-				title: 'Validation error',
-				message: 'Please provide a file name and select a file to upload.'
+				title: $t('objects.validationTitle'),
+				message: $t('objects.validationBody')
 			});
 			return;
 		}
@@ -290,7 +291,7 @@
 				});
 
 				xhr.addEventListener('error', () => {
-					reject(new Error('Upload failed'));
+					reject(new Error($t('objects.uploadFailed')));
 				});
 
 				// Get the auth token
@@ -318,8 +319,8 @@
 
 			toastStore.add({
 				type: 'success',
-				title: 'Upload successful',
-				message: `File "${uploadForm.name}" has been uploaded successfully.`
+				title: $t('objects.uploadOk'),
+				message: $t('objects.uploadOkBody', { name: uploadForm.name })
 			});
 
 			showUploadModal = false;
@@ -329,7 +330,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Upload failed',
+				title: $t('objects.uploadFailed'),
 				message: errorMsg
 			});
 		} finally {
@@ -350,8 +351,8 @@
 
 			toastStore.add({
 				type: 'success',
-				title: 'Object updated',
-				message: `Object has been updated successfully.`
+				title: $t('objects.updated'),
+				message: $t('objects.updatedBody')
 			});
 
 			showUpdateModal = false;
@@ -361,7 +362,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Failed to update object',
+				title: $t('objects.updateFailed'),
 				message: errorMsg
 			});
 		}
@@ -394,7 +395,7 @@
 			const errorMsg = extractAPIError(err);
 			toastStore.add({
 				type: 'error',
-				title: 'Download failed',
+				title: $t('objects.downloadFailed'),
 				message: errorMsg
 			});
 		}
@@ -589,13 +590,7 @@
 		}
 	];
 
-	const objectStorageDescription = `
-This feature allows you to use GARM as a simple, private internal-use object storage system. The primary goal of this is to allow users to store provider binaries, agent binaries, runner tools and any other type of files needed for a functional GARM deployment.
-
-Files are stored in the database as blobs. You do not need to configure additional storage.
-
-It is not meant to be used to serve files outside of the needs of GARM and it does not implement S3, nor will it ever.
-	`.trim();
+	$: objectStorageDescription = $t('objects.descriptionText');
 
 	// Mobile card configuration
 	const mobileCardConfig = {
@@ -637,8 +632,8 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 </script>
 
 <PageHeader
-	title="Object Storage"
-	description="Manage files stored in GARM's internal object storage"
+	title={$t('objects.title')}
+	description={$t('objects.description')}
 >
 	<svelte:fragment slot="actions">
 		<Button
@@ -646,7 +641,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 			on:click={openUploadModal}
 			icon='<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />'
 		>
-			Upload New Object
+			{$t('objects.uploadNew')}
 		</Button>
 	</svelte:fragment>
 </PageHeader>
@@ -660,7 +655,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 		<svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 		</svg>
-		What's this?
+		{$t('objects.whatIsThis')}
 		<svg class="w-4 h-4 ml-1 transform {showDescription ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
 		</svg>
@@ -684,7 +679,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 	showSearch={true}
 	searchType="backend"
 	bind:searchTerm
-	searchPlaceholder="Search by name or tags..."
+	searchPlaceholder={$t('objects.searchPlaceholder')}
 	searchHelpText=""
 	showPagination={true}
 	paginationComponent={BackendPagination}
@@ -706,12 +701,12 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 {#if showUploadModal}
 	<Modal on:close={() => !uploading && (showUploadModal = false)}>
 		<div class="max-w-2xl w-full p-6">
-			<h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Upload New Object</h3>
+			<h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">{$t('objects.uploadTitle')}</h3>
 
 			<form on:submit|preventDefault={handleUpload} class="space-y-4">
 				<div>
 					<label for="upload-file-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						File Name
+						{$t('objects.fileName')}
 					</label>
 					<input
 						id="upload-file-name"
@@ -725,7 +720,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 
 				<div>
 					<label for="upload-file-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						File
+						{$t('objects.file')}
 					</label>
 					<div class="flex items-center gap-3">
 						<input
@@ -741,7 +736,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 							disabled={uploading}
 							on:click={() => document.getElementById('upload-file-input')?.click()}
 						>
-							Choose File
+							{$t('objects.chooseFile')}
 						</Button>
 						<span class="text-sm text-gray-600 dark:text-gray-400">
 							{uploadForm.file ? uploadForm.file.name : 'No file chosen'}
@@ -751,7 +746,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 
 				<div>
 					<label for="upload-file-tags" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Tags
+						{$t('objects.tags')}
 					</label>
 					<div class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 min-h-[42px] flex flex-wrap gap-2 items-center">
 						{#each uploadForm.tags as tag, index}
@@ -762,7 +757,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 									on:click={() => removeTag(index, 'upload')}
 									disabled={uploading}
 									class="inline-flex items-center justify-center w-4 h-4 text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-100 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 disabled:opacity-50"
-									aria-label="Remove tag {tag}"
+									aria-label={$t('objects.removeTag', { tag })}
 								>
 									<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -782,13 +777,13 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						/>
 					</div>
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-						Press Space or Enter to add a tag. Press Backspace to remove the last tag.
+						{$t('objects.tagsHelp')}
 					</p>
 				</div>
 
 				<div>
 					<label for="upload-file-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Description (optional)
+						{$t('objects.descriptionOptional')}
 					</label>
 					<textarea
 						id="upload-file-description"
@@ -797,7 +792,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						maxlength="8192"
 						rows="3"
 						class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white sm:text-sm resize-y"
-						placeholder="Add a description for this file..."
+						placeholder={$t('objects.descriptionPlaceholder')}
 					></textarea>
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
 						{uploadForm.description.length} / 8192 characters
@@ -807,7 +802,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 				{#if uploading}
 					<div>
 						<div class="flex justify-between mb-2">
-							<span class="text-sm font-medium text-gray-700 dark:text-gray-300">Uploading...</span>
+							<span class="text-sm font-medium text-gray-700 dark:text-gray-300">{$t('objects.uploading')}</span>
 							<span class="text-sm font-medium text-gray-700 dark:text-gray-300">{uploadProgress}%</span>
 						</div>
 						<div class="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
@@ -823,7 +818,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						disabled={uploading}
 						on:click={() => showUploadModal = false}
 					>
-						Cancel
+						{$t('common.cancel')}
 					</Button>
 					<Button
 						type="submit"
@@ -831,7 +826,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						disabled={uploading}
 						loading={uploading}
 					>
-						{uploading ? 'Uploading...' : 'Upload'}
+						{uploading ? $t('objects.uploading') : $t('objects.upload')}
 					</Button>
 				</div>
 			</form>
@@ -843,12 +838,12 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 {#if showUpdateModal && selectedObject}
 	<Modal on:close={() => showUpdateModal = false}>
 		<div class="max-w-2xl w-full p-6">
-			<h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">Update Object</h3>
+			<h3 class="text-lg font-medium text-gray-900 dark:text-white mb-4">{$t('objects.updateTitle')}</h3>
 
 			<form on:submit|preventDefault={handleUpdate} class="space-y-4">
 				<div>
 					<label for="update-file-name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						File Name
+						{$t('objects.fileName')}
 					</label>
 					<input
 						id="update-file-name"
@@ -860,7 +855,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 
 				<div>
 					<label for="update-file-tags" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Tags
+						{$t('objects.tags')}
 					</label>
 					<div class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm bg-white dark:bg-gray-700 min-h-[42px] flex flex-wrap gap-2 items-center">
 						{#each updateForm.tags as tag, index}
@@ -870,7 +865,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 									type="button"
 									on:click={() => removeTag(index, 'update')}
 									class="inline-flex items-center justify-center w-4 h-4 text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-blue-100 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800"
-									aria-label="Remove tag {tag}"
+									aria-label={$t('objects.removeTag', { tag })}
 								>
 									<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 										<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -889,13 +884,13 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						/>
 					</div>
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-						Press Space or Enter to add a tag. Press Backspace to remove the last tag.
+						{$t('objects.tagsHelp')}
 					</p>
 				</div>
 
 				<div>
 					<label for="update-file-description" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Description (optional)
+						{$t('objects.descriptionOptional')}
 					</label>
 					<textarea
 						id="update-file-description"
@@ -903,7 +898,7 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						maxlength="8192"
 						rows="3"
 						class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white sm:text-sm resize-y"
-						placeholder="Add a description for this file..."
+						placeholder={$t('objects.descriptionPlaceholder')}
 					></textarea>
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
 						{updateForm.description.length} / 8192 characters
@@ -916,13 +911,13 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 						variant="secondary"
 						on:click={() => showUpdateModal = false}
 					>
-						Cancel
+						{$t('common.cancel')}
 					</Button>
 					<Button
 						type="submit"
 						variant="primary"
 					>
-						Update
+						{$t('objects.update')}
 					</Button>
 				</div>
 			</form>
@@ -933,8 +928,8 @@ It is not meant to be used to serve files outside of the needs of GARM and it do
 <!-- Delete Modal -->
 {#if showDeleteModal && selectedObject}
 	<DeleteModal
-		title="Delete Object"
-		message="Are you sure you want to delete the object '{selectedObject.name}'? This action cannot be undone."
+		title={$t('objects.deleteTitle')}
+		message={$t('objects.deleteMessage', { name: selectedObject.name })}
 		on:confirm={handleDeleteObject}
 		on:close={() => {
 			showDeleteModal = false;
