@@ -12,6 +12,7 @@
 	import { getForgeIcon, getEntityStatusBadge, filterByName } from '$lib/utils/common.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import Badge from '$lib/components/Badge.svelte';
+	import { t } from '$lib/i18n';
 import DataTable from '$lib/components/DataTable.svelte';
 import ActionButton from '$lib/components/ActionButton.svelte';
 import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '$lib/components/cells';
@@ -74,22 +75,24 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 				try {
 					await garmApi.installOrganizationWebhook(createdOrg.id);
 					toastStore.success(
-						'Webhook Installed',
-						`Webhook for organization ${createdOrg.name} has been installed successfully.`
+						$t('organization.webhookInstalled'),
+						$t('organization.webhookInstalledBody', { name: createdOrg.name })
 					);
 				} catch (webhookError) {
 					console.warn('Organization created but webhook installation failed:', webhookError);
 					toastStore.error(
-						'Webhook Installation Failed',
-						webhookError instanceof Error ? webhookError.message : 'Failed to install webhook. You can try installing it manually from the organization details page.'
+						$t('organization.webhookFailed'),
+						webhookError instanceof Error
+							? webhookError.message
+							: $t('organization.webhookFailedBody')
 					);
 				}
 			}
 			
 			// No need to reload - eager cache websocket will handle the update
 			toastStore.success(
-				'Organization Created',
-				`Organization ${createdOrg.name} has been created successfully.`
+				$t('organization.created'),
+				$t('organization.createdBody', { name: createdOrg.name })
 			);
 			showCreateModal = false;
 		} catch (err) {
@@ -104,8 +107,8 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 			await garmApi.updateOrganization(selectedOrganization.id!, params);
 			// No need to reload - eager cache websocket will handle the update
 			toastStore.success(
-				'Organization Updated',
-				`Organization ${selectedOrganization.name} has been updated successfully.`
+				$t('organization.updated'),
+				$t('organization.updatedBody', { name: selectedOrganization.name })
 			);
 			showUpdateModal = false;
 			selectedOrganization = null;
@@ -121,13 +124,13 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 			await garmApi.deleteOrganization(selectedOrganization.id!);
 			// No need to reload - eager cache websocket will handle the update
 			toastStore.success(
-				'Organization Deleted',
-				`Organization ${selectedOrganization.name} has been deleted successfully.`
+				$t('organization.deleted'),
+				$t('organization.deletedBody', { name: selectedOrganization.name })
 			);
 			selectedOrganization = null;
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error('Delete Failed', errorMessage);
+			toastStore.error($t('common.deleteFailed'), errorMessage);
 		} finally {
 			closeModals();
 		}
@@ -163,7 +166,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 			// Cache error is already handled by the eager cache system
 			// We don't need to set error here anymore since it's in the cache state
 			console.error('Failed to load organizations:', err);
-			error = err instanceof Error ? err.message : 'Failed to load organizations';
+			error = err instanceof Error ? err.message : $t('organization.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -178,33 +181,33 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'name', 
-			title: 'Name',
+			title: $t('table.col.name'),
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'organization' }
 		},
 		{ 
 			key: 'endpoint', 
-			title: 'Endpoint',
+			title: $t('table.col.endpoint'),
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'credentials', 
-			title: 'Credentials',
+			title: $t('table.col.credentials'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'credentials_name' }
 		},
 		{ 
 			key: 'status', 
-			title: 'Status',
+			title: $t('table.col.status'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'entity' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell
 		}
@@ -221,7 +224,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 		customInfo: [
 			{ 
 				icon: (item: any) => getForgeIcon(item?.endpoint?.endpoint_type || 'unknown'),
-				text: (item: any) => item?.endpoint?.name || 'Unknown'
+				text: (item: any) => item?.endpoint?.name || $t('common.unknown')
 			}
 		],
 		badges: [
@@ -268,15 +271,15 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 </script>
 
 <svelte:head>
-	<title>Organizations - GARM</title>
+	<title>{$t('organization.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Organizations"
-		description="Manage GitHub and Gitea organizations"
-		actionLabel="Add Organization"
+		title={$t('organization.title')}
+		description={$t('organization.description')}
+		actionLabel={$t('organization.add')}
 		on:action={openCreateModal}
 	/>
 
@@ -286,7 +289,7 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search organizations..."
+		searchPlaceholder={$t('organization.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -325,15 +328,11 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 						<ActionButton
 							action="edit"
 							size="sm"
-							title="Edit organization"
-							ariaLabel="Edit organization"
 							on:click={() => openUpdateModal(organization)}
 						/>
 						<ActionButton
 							action="delete"
 							size="sm"
-							title="Delete organization"
-							ariaLabel="Delete organization"
 							on:click={() => openDeleteModal(organization)}
 						/>
 					</div>
@@ -363,8 +362,8 @@ import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '
 
 {#if showDeleteModal && selectedOrganization}
 	<DeleteModal
-		title="Delete Organization"
-		message="Are you sure you want to delete this organization? This action cannot be undone."
+		title={$t('organization.deleteTitle')}
+		message={$t('organization.deleteMessage')}
 		itemName={selectedOrganization.name}
 		on:close={() => { showDeleteModal = false; selectedOrganization = null; }}
 		on:confirm={handleDeleteOrganization}

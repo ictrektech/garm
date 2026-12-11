@@ -12,6 +12,7 @@
 	import { extractAPIError } from '$lib/utils/apiError';
 	import DataTable from '$lib/components/DataTable.svelte';
 	import { EntityCell, EndpointCell, StatusCell, ActionsCell, GenericCell } from '$lib/components/cells';
+	import { t } from '$lib/i18n';
 
 	let repositories: Repository[] = [];
 	let loading = true;
@@ -67,7 +68,7 @@
 			// Cache error is already handled by the eager cache system
 			// We don't need to set error here anymore since it's in the cache state
 			console.error('Failed to load repositories:', err);
-			error = err instanceof Error ? err.message : 'Failed to load repositories';
+			error = err instanceof Error ? err.message : $t('repository.loadFailed');
 		} finally {
 			loading = false;
 		}
@@ -121,14 +122,18 @@
 				try {
 					await garmApi.installRepoWebhook(createdRepo.id);
 					toastStore.success(
-						'Webhook Installed',
-						`Webhook for repository ${createdRepo.owner}/${createdRepo.name} has been installed successfully.`
+						$t('repository.webhookInstalled'),
+						$t('repository.webhookInstalledBody', {
+							name: `${createdRepo.owner}/${createdRepo.name}`
+						})
 					);
 				} catch (webhookError) {
 					console.warn('Repository created but webhook installation failed:', webhookError);
 					toastStore.error(
-						'Webhook Installation Failed',
-						webhookError instanceof Error ? webhookError.message : 'Failed to install webhook. You can try installing it manually from the repository details page.'
+						$t('repository.webhookFailed'),
+						webhookError instanceof Error
+							? webhookError.message
+							: $t('repository.webhookFailedBody')
 					);
 				}
 			}
@@ -136,8 +141,8 @@
 			// No need to reload - websocket will handle the update
 			showCreateModal = false;
 			toastStore.success(
-				'Repository Created',
-				`Repository ${createdRepo.owner}/${createdRepo.name} has been created successfully.`
+				$t('repository.created'),
+				$t('repository.createdBody', { name: `${createdRepo.owner}/${createdRepo.name}` })
 			);
 		} catch (err) {
 			error = extractAPIError(err);
@@ -152,8 +157,10 @@
 			await garmApi.updateRepository(editingRepository.id!, params);
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Repository Updated',
-				`Repository ${editingRepository.owner}/${editingRepository.name} has been updated successfully.`
+				$t('repository.updated'),
+				$t('repository.updatedBody', {
+					name: `${editingRepository.owner}/${editingRepository.name}`
+				})
 			);
 			closeModals();
 		} catch (err) {
@@ -169,45 +176,47 @@
 			await garmApi.deleteRepository(deletingRepository.id!);
 			// No need to reload - websocket will handle the update
 			toastStore.success(
-				'Repository Deleted',
-				`Repository ${deletingRepository.owner}/${deletingRepository.name} has been deleted successfully.`
+				$t('repository.deleted'),
+				$t('repository.deletedBody', {
+					name: `${deletingRepository.owner}/${deletingRepository.name}`
+				})
 			);
 		} catch (err) {
 			const errorMessage = extractAPIError(err);
-			toastStore.error('Delete Failed', errorMessage);
+			toastStore.error($t('common.deleteFailed'), errorMessage);
 		} finally {
 			closeModals();
 		}
 	}
 
 	// DataTable configuration
-	const columns = [
+	$: columns = [
 		{ 
 			key: 'repository', 
-			title: 'Repository', 
+			title: $t('table.col.repository'), 
 			cellComponent: EntityCell,
 			cellProps: { entityType: 'repository', showOwner: true }
 		},
 		{ 
 			key: 'endpoint', 
-			title: 'Endpoint',
+			title: $t('table.col.endpoint'),
 			cellComponent: EndpointCell
 		},
 		{ 
 			key: 'credentials', 
-			title: 'Credentials',
+			title: $t('table.col.credentials'),
 			cellComponent: GenericCell,
 			cellProps: { field: 'credentials_name' }
 		},
 		{ 
 			key: 'status', 
-			title: 'Status',
+			title: $t('table.col.status'),
 			cellComponent: StatusCell,
 			cellProps: { statusType: 'entity' }
 		},
 		{ 
 			key: 'actions', 
-			title: 'Actions', 
+			title: $t('table.col.actions'), 
 			align: 'right' as const,
 			cellComponent: ActionsCell
 		}
@@ -225,7 +234,7 @@
 		customInfo: [
 			{ 
 				icon: (item: any) => getForgeIcon(item?.endpoint?.endpoint_type || 'unknown'),
-				text: (item: any) => item?.endpoint?.name || 'Unknown'
+				text: (item: any) => item?.endpoint?.name || $t('common.unknown')
 			}
 		],
 		badges: [
@@ -271,15 +280,15 @@
 </script>
 
 <svelte:head>
-	<title>Repositories - GARM</title>
+	<title>{$t('repository.pageTitle')}</title>
 </svelte:head>
 
 <div class="space-y-6">
 	<!-- Header -->
 	<PageHeader
-		title="Repositories"
-		description="Manage your GitHub repositories and their runners"
-		actionLabel="Add Repository"
+		title={$t('repository.title')}
+		description={$t('repository.description')}
+		actionLabel={$t('repository.add')}
 		on:action={() => { showCreateModal = true; }}
 	/>
 
@@ -289,7 +298,7 @@
 		{loading}
 		error={cacheError || error}
 		{searchTerm}
-		searchPlaceholder="Search repositories by name or owner..."
+		searchPlaceholder={$t('repository.searchPlaceholder')}
 		{currentPage}
 		{perPage}
 		{totalPages}
@@ -326,8 +335,8 @@
 
 {#if showDeleteModal && deletingRepository}
 	<DeleteModal
-		title="Delete Repository"
-		message="Are you sure you want to delete this repository? This action cannot be undone and will remove all associated pools and runners."
+		title={$t('repository.deleteTitle')}
+		message={$t('repository.deleteMessage')}
 		itemName="{deletingRepository.owner}/{deletingRepository.name}"
 		on:close={closeModals}
 		on:confirm={handleDeleteRepository}
