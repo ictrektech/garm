@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import LoadingState from './LoadingState.svelte';
 	import ErrorState from './ErrorState.svelte';
@@ -45,12 +46,12 @@
 	export let paginationProps: Record<string, any> = {}; // Props to pass to custom pagination component
 	
 	// Empty state configuration
-	export let emptyTitle: string = 'No items found';
+	export let emptyTitle: string = '';
 	export let emptyMessage: string = '';
 	export let emptyIconType: 'document' | 'building' | 'users' | 'cog' | 'key' | 'settings' = 'document';
 	
 	// Error state configuration
-	export let errorTitle: string = 'Error loading data';
+	export let errorTitle: string = '';
 	export let showRetry: boolean = false;
 	
 	// Mobile responsive
@@ -148,7 +149,11 @@
 		}).join(' ');
 	}
 	
-	$: computedEmptyMessage = emptyMessage || (searchTerm ? `No items found matching "${searchTerm}"` : `No ${itemName} found`);
+	$: computedEmptyMessage =
+		emptyMessage ||
+		(searchTerm
+			? $t('table.noMatch', { term: searchTerm })
+			: $t('table.none', { item: itemName }));
 </script>
 
 <div class="space-y-6">
@@ -175,17 +180,17 @@
 	
 	<div class="bg-white dark:bg-gray-800 shadow rounded-lg overflow-hidden">
 		{#if loading}
-			<LoadingState message="Loading {itemName}..." />
+			<LoadingState message={$t('table.loading', { item: itemName })} />
 		{:else if error}
 			<ErrorState 
-				title={errorTitle}
+				title={errorTitle || $t('table.errorTitle')}
 				message={error}
 				{showRetry}
 				onRetry={showRetry ? handleRetry : undefined}
 			/>
 		{:else if data.length === 0}
 			<EmptyState 
-				title={emptyTitle}
+				title={emptyTitle || $t('table.emptyTitle')}
 				message={computedEmptyMessage}
 				iconType={emptyIconType}
 			/>

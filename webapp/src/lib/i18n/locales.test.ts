@@ -21,11 +21,15 @@ describe('locale bundles', () => {
 			expect(empty).toEqual([]);
 		});
 
-		it(`${code} keeps the same placeholders as en-US`, () => {
-			const mismatched = keys.filter(
-				(key) => placeholders(bundle[key]).join() !== placeholders(enUS[key]).join()
-			);
-			expect(mismatched).toEqual([]);
+		it(`${code} uses only placeholders en-US defines`, () => {
+			// A translation may drop a placeholder (Chinese needs no `{item}`), but it
+			// must never invent one: an unknown name renders literally as `{name}`.
+			const unknown = keys
+				.filter((key) =>
+					placeholders(bundle[key]).some((name) => !placeholders(enUS[key]).includes(name))
+				)
+				.map((key) => `${key}: ${bundle[key]}`);
+			expect(unknown).toEqual([]);
 		});
 	}
 });

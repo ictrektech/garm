@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Button from './Button.svelte';
 
 	export let title: string;
@@ -6,8 +7,8 @@
 	export let forgeIcon: string = '';
 	export let onEdit: (() => void) | null = null;
 	export let onDelete: (() => void) | null = null;
-	export let editLabel: string = 'Edit';
-	export let deleteLabel: string = 'Delete';
+	export let editLabel: string = '';
+	export let deleteLabel: string = '';
 	export let editVariant: 'primary' | 'secondary' | 'danger' | 'ghost' = 'secondary';
 	export let deleteVariant: 'primary' | 'secondary' | 'danger' | 'ghost' = 'danger';
 	export let editDisabled: boolean = false;
@@ -43,7 +44,7 @@
 							on:click={onEdit}
 							icon={editIcon}
 						>
-							{editLabel}
+							{editLabel || $t('common.edit')}
 						</Button>
 					{/if}
 					{#if onDelete}
@@ -54,7 +55,7 @@
 							on:click={onDelete}
 							icon={deleteIcon}
 						>
-							{deleteLabel}
+							{deleteLabel || $t('common.delete')}
 						</Button>
 					{/if}
 				</div>

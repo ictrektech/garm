@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import ActionButton from '$lib/components/ActionButton.svelte';
 	import { createEventDispatcher } from 'svelte';
 
@@ -50,11 +51,11 @@
 		{@const isDisabled = action.isDisabled ? action.isDisabled(item) : false}
 		{@const buttonAction = action.action === 'clone' ? 'copy' : (action.action || (action.type === 'edit' ? 'edit' : action.type === 'delete' ? 'delete' : action.type === 'copy' ? 'copy' : action.type === 'shell' ? 'shell' : 'view'))}
 		{@const disabledTitleText = typeof action.disabledTitle === 'function' ? action.disabledTitle(item) : action.disabledTitle}
-		{@const buttonTitle = isDisabled && disabledTitleText ? disabledTitleText : (action.title || (action.type === 'edit' ? 'Edit' : action.type === 'delete' ? 'Delete' : action.type === 'copy' ? 'Clone' : action.type === 'shell' ? 'Shell' : action.label))}
+		{@const buttonTitle = isDisabled && disabledTitleText ? disabledTitleText : (action.title || (action.type === 'edit' ? $t('table.edit') : action.type === 'delete' ? $t('table.delete') : action.type === 'copy' ? $t('table.clone') : action.type === 'shell' ? $t('table.shell') : action.label))}
 		<ActionButton
 			action={buttonAction}
 			title={buttonTitle}
-			ariaLabel={action.ariaLabel || (action.type === 'edit' ? 'Edit item' : action.type === 'delete' ? 'Delete item' : action.type === 'copy' ? 'Clone item' : action.type === 'shell' ? 'Open shell' : action.label)}
+			ariaLabel={action.ariaLabel || (action.type === 'edit' ? $t('table.itemAria', { action: $t('table.edit') }) : action.type === 'delete' ? $t('table.itemAria', { action: $t('table.delete') }) : action.type === 'copy' ? $t('table.itemAria', { action: $t('table.clone') }) : action.type === 'shell' ? $t('table.openShell') : action.label)}
 			disabled={isDisabled}
 			on:click={() => handleAction(action.type, action.action)}
 		/>

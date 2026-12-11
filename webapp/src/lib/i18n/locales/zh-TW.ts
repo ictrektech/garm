@@ -223,6 +223,19 @@ const zhTW: Record<string, string> = {
 	'common.showing': '顯示',
 	'common.dismiss': '關閉通知',
 	'common.loading': '載入中...',
+	'common.unknown': '未知',
+	'common.searchPlaceholder': '搜尋...',
+	'table.emptyTitle': '暫無資料',
+	'table.errorTitle': '資料載入失敗',
+	'table.none': '暫無資料',
+	'table.noMatch': '沒有符合「{term}」的結果',
+	'table.loading': '載入中...',
+	'table.edit': '編輯',
+	'table.view': '檢視',
+	'table.add': '新增',
+	'table.clone': '複製',
+	'table.download': '下載',
+	'table.itemAria': '{action}',
 };
 
 export default zhTW;

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import { resolve } from '$app/paths';
 	import ActionButton from './ActionButton.svelte';
@@ -44,7 +45,7 @@
 	};
 
 	function getPrimaryText(): string {
-		if (!item) return 'Unknown';
+		if (!item) return $t('common.unknown');
 		
 		const { field, useId, showOwner } = config.primaryText;
 		const value = item[field];
@@ -59,7 +60,7 @@
 			return `${item.owner}/${item.name}`;
 		}
 		
-		return value || 'Unknown';
+		return value || $t('common.unknown');
 	}
 
 	function getSecondaryText(): string {
@@ -136,7 +137,7 @@
 					return { variant, text };
 				}
 				// Add more status handling for other entity types
-				return { variant: 'neutral', text: item?.[badge.field] || 'Unknown' };
+				return { variant: 'neutral', text: item?.[badge.field] || $t('common.unknown') };
 			
 			case 'forge':
 				return {
@@ -213,7 +214,7 @@
 						<div class="flex items-center">
 							{@html getForgeIcon(badge.field ? (item?.[badge.field] || 'unknown') : (item?.endpoint?.endpoint_type || 'unknown'))}
 							<span class="ml-1 text-xs text-gray-500 dark:text-gray-400">
-								{item?.endpoint?.name || 'Unknown'}
+								{item?.endpoint?.name || $t('common.unknown')}
 							</span>
 						</div>
 					{/each}

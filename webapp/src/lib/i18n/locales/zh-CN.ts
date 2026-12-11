@@ -223,6 +223,19 @@ const zhCN: Record<string, string> = {
 	'common.showing': '显示',
 	'common.dismiss': '关闭通知',
 	'common.loading': '加载中...',
+	'common.unknown': '未知',
+	'common.searchPlaceholder': '搜索...',
+	'table.emptyTitle': '暂无数据',
+	'table.errorTitle': '数据加载失败',
+	'table.none': '暂无数据',
+	'table.noMatch': '没有匹配“{term}”的结果',
+	'table.loading': '加载中...',
+	'table.edit': '编辑',
+	'table.view': '查看',
+	'table.add': '添加',
+	'table.clone': '克隆',
+	'table.download': '下载',
+	'table.itemAria': '{action}',
 };
 
 export default zhCN;

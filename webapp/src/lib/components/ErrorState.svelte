@@ -1,7 +1,8 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import Button from './Button.svelte';
 
-	export let title: string = 'Error';
+	export let title: string = '';
 	export let message: string;
 	export let showRetry: boolean = false;
 	export let onRetry: (() => void) | undefined = undefined;
@@ -16,7 +17,7 @@
 				</svg>
 			</div>
 			<div class="ml-3 flex-1">
-				<h3 class="text-sm font-medium text-red-800 dark:text-red-200">{title}</h3>
+				<h3 class="text-sm font-medium text-red-800 dark:text-red-200">{title || $t('common.error')}</h3>
 				<p class="mt-2 text-sm text-red-700 dark:text-red-300">{message}</p>
 				{#if showRetry && onRetry}
 					<div class="mt-3">

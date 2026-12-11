@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import Button from './Button.svelte';
 	
@@ -64,7 +65,7 @@
 						on:click={() => changePage(currentPage - 1)}
 						disabled={currentPage === 1}
 						class="rounded-r-none"
-						aria-label="Previous page"
+						aria-label={$t('common.previous')}
 						icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M15 19l-7-7 7-7'></path>"
 					>
 					</Button>
@@ -87,7 +88,7 @@
 						on:click={() => changePage(currentPage + 1)}
 						disabled={currentPage === totalPages}
 						class="rounded-l-none"
-						aria-label="Next page"
+						aria-label={$t('common.next')}
 						icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M9 5l7 7-7 7'></path>"
 					>
 					</Button>

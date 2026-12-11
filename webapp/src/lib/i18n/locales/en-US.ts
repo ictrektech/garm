@@ -230,6 +230,19 @@ const enUS: Record<string, string> = {
 	'common.showing': 'Showing',
 	'common.dismiss': 'Dismiss notification',
 	'common.loading': 'Loading...',
+	'common.unknown': 'Unknown',
+	'common.searchPlaceholder': 'Search...',
+	'table.emptyTitle': 'No items found',
+	'table.errorTitle': 'Error loading data',
+	'table.none': 'No {item} found',
+	'table.noMatch': 'No items found matching "{term}"',
+	'table.loading': 'Loading {item}...',
+	'table.edit': 'Edit',
+	'table.view': 'View',
+	'table.add': 'Add',
+	'table.clone': 'Clone',
+	'table.download': 'Download',
+	'table.itemAria': '{action} item',
 };
 
 export default enUS;

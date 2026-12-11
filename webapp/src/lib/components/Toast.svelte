@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { toastStore, type Toast } from '$lib/stores/toast.js';
 	import Button from './Button.svelte';
 
@@ -94,7 +95,7 @@
 					<Button
 						variant="ghost"
 						size="sm"
-						aria-label="Dismiss notification"
+						aria-label={$t('common.dismiss')}
 						icon="<path stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 18L18 6M6 6l12 12'/>"
 						class="{toast.type === 'success' ? 'text-green-400 hover:text-green-500 focus:ring-green-500' : toast.type === 'error' ? 'text-red-400 hover:text-red-500 focus:ring-red-500' : toast.type === 'warning' ? 'text-yellow-400 hover:text-yellow-500 focus:ring-yellow-500' : 'text-blue-400 hover:text-blue-500 focus:ring-blue-500'}"
 						on:click={() => toastStore.remove(toast.id)}

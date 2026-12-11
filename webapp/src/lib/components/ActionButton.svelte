@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 
 	const dispatch = createEventDispatcher<{
@@ -49,17 +50,17 @@
 	};
 
 	$: defaultTitles = {
-		'edit': 'Edit',
-		'delete': 'Delete',
-		'view': 'View',
-		'add': 'Add',
-		'copy': 'Clone',
-		'download': 'Download',
-		'shell': 'Shell'
+		'edit': $t('table.edit'),
+		'delete': $t('table.delete'),
+		'view': $t('table.view'),
+		'add': $t('table.add'),
+		'copy': $t('table.clone'),
+		'download': $t('table.download'),
+		'shell': $t('table.shell')
 	};
 
 	$: computedTitle = title || defaultTitles[action];
-	$: computedAriaLabel = ariaLabel || `${defaultTitles[action]} item`;
+	$: computedAriaLabel = ariaLabel || $t('table.itemAria', { action: computedTitle });
 </script>
 
 <button

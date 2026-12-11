@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import SearchBar from './SearchBar.svelte';
 	import Button from './Button.svelte';
 
 	export let value: string = '';
-	export let placeholder: string = 'Search...';
+	export let placeholder: string = '';
 	export let disabled: boolean = false;
 	export let helpText: string = '';
 	export let showButton: boolean = true;
@@ -43,7 +44,7 @@
 			</div>
 			{#if showButton}
 				<Button variant="secondary" on:click={handleSearch} {disabled}>
-					Search
+					{$t('common.search')}
 				</Button>
 			{/if}
 		</div>

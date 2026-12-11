@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import Modal from './Modal.svelte';
 	import Button from './Button.svelte';
 
 	export let title: string;
 	export let message: string;
-	export let confirmText: string = 'Confirm';
-	export let cancelText: string = 'Cancel';
+	export let confirmText: string = '';
+	export let cancelText: string = '';
 	export let variant: 'danger' | 'warning' | 'info' = 'warning';
 	export let loading: boolean = false;
 
@@ -59,7 +60,7 @@
 				on:click={() => dispatch('close')}
 				disabled={loading}
 			>
-				{cancelText}
+				{cancelText || $t('common.cancel')}
 			</Button>
 			<Button
 				variant={variant === 'info' ? 'primary' : variant === 'warning' ? 'primary' : variant}
@@ -67,7 +68,7 @@
 				disabled={loading}
 				loading={loading}
 			>
-				{confirmText}
+				{confirmText || $t('common.confirm')}
 			</Button>
 		</div>
 	</div>

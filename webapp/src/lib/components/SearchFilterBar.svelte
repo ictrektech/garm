@@ -1,10 +1,11 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	import { createEventDispatcher } from 'svelte';
 	import SearchBar from './SearchBar.svelte';
 	
 	export let searchTerm: string = '';
 	export let perPage: number = 25;
-	export let placeholder: string = 'Search...';
+	export let placeholder: string = '';
 	export let showPerPageSelector: boolean = true;
 	export let perPageOptions: number[] = [25, 50, 100];
 	
@@ -26,7 +27,7 @@
 	<div class="sm:flex sm:items-center sm:justify-between">
 		<div class="flex-1 min-w-0">
 			<div class="max-w-md">
-				<label for="search" class="sr-only">Search</label>
+				<label for="search" class="sr-only">{$t('common.search')}</label>
 				<SearchBar
 					bind:value={searchTerm}
 					on:input={handleSearchInput}
@@ -37,7 +38,7 @@
 		{#if showPerPageSelector}
 			<div class="mt-4 sm:mt-0 sm:ml-4 flex items-center space-x-4">
 				<div class="flex items-center space-x-2">
-					<label for="per-page" class="text-sm text-gray-700 dark:text-gray-300">Show:</label>
+					<label for="per-page" class="text-sm text-gray-700 dark:text-gray-300">{$t('common.show')}</label>
 					<select
 						id="per-page"
 						bind:value={perPage}
