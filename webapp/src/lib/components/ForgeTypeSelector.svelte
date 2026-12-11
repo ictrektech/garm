@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { getForgeIcon } from '$lib/utils/common.js';
+	import { t } from '$lib/i18n';
 
 	const dispatch = createEventDispatcher<{
 		select: 'github' | 'gitea';
 	}>();
 
 	export let selectedForgeType: 'github' | 'gitea' | '' = '';
-	export let label: string = 'Select Forge Type';
+	export let label: string = '';
 
 	function selectForgeType(forgeType: 'github' | 'gitea') {
 		selectedForgeType = forgeType;
@@ -17,7 +18,7 @@
 
 <fieldset>
 	<legend class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-		{label}
+		{label || $t('form.selectForgeType')}
 	</legend>
 	<div class="grid grid-cols-2 gap-4">
 		<button

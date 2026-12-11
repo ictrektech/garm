@@ -38,7 +38,7 @@ export function normalizeLocale(value?: string | null): LocaleCode | null {
 	return null;
 }
 
-type Vars = Record<string, string | number | undefined>;
+type Vars = Record<string, string | number | null | undefined>;
 
 function lookup(code: LocaleCode, key: string): string | undefined {
 	return MESSAGES[code][key] ?? MESSAGES['en-US'][key];
@@ -55,7 +55,7 @@ function translate(code: LocaleCode, key: string, vars?: Vars): string {
 	const text = (variant && lookup(code, variant)) || lookup(code, key) || key;
 	if (!vars) return text;
 	return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-		name in vars ? String(vars[name]) : match
+		name in vars ? String(vars[name] ?? '') : match
 	);
 }
 

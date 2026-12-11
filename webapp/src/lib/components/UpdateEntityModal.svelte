@@ -4,6 +4,7 @@
 	import { garmApi } from '$lib/api/client.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import Modal from './Modal.svelte';
+	import { t } from '$lib/i18n';
 
 	type Entity = Repository | Organization | Enterprise;
 	
@@ -95,7 +96,7 @@
 			// Only include webhook secret if user wants to change it
 			if (changeWebhookSecret) {
 				if (!webhookSecret.trim()) {
-					error = 'Please enter a webhook secret or uncheck the option to change it';
+					error = $t('entityForm.webhookSecretRequired');
 					return;
 				}
 				params.webhook_secret = webhookSecret;
@@ -142,24 +143,24 @@
 				<div class="space-y-2 text-sm">
 					{#if entityType === 'repository'}
 						<div>
-							<span class="text-gray-500 dark:text-gray-400">Owner:</span>
+							<span class="text-gray-500 dark:text-gray-400">{$t('entityForm.ownerColon')}</span>
 							<span class="ml-2 text-gray-900 dark:text-white">{getOwner()}</span>
 						</div>
 					{/if}
 					<div>
-						<span class="text-gray-500 dark:text-gray-400">Name:</span>
+						<span class="text-gray-500 dark:text-gray-400">{$t('entityForm.nameColon')}</span>
 						<span class="ml-2 text-gray-900 dark:text-white">{entity.name}</span>
 					</div>
 					<div>
-						<span class="text-gray-500 dark:text-gray-400">Endpoint:</span>
+						<span class="text-gray-500 dark:text-gray-400">{$t('entityForm.endpointColon')}</span>
 						<span class="ml-2 text-gray-900 dark:text-white">{entity.endpoint?.name}</span>
 					</div>
 					<div>
-						<span class="text-gray-500 dark:text-gray-400">Current Credentials:</span>
+						<span class="text-gray-500 dark:text-gray-400">{$t('entityForm.currentCredentialsColon')}</span>
 						<span class="ml-2 text-gray-900 dark:text-white">{entity.credentials_name}</span>
 					</div>
 					<div>
-						<span class="text-gray-500 dark:text-gray-400">Current Pool Balancer:</span>
+						<span class="text-gray-500 dark:text-gray-400">{$t('entityForm.currentPoolBalancerColon')}</span>
 						<span class="ml-2 text-gray-900 dark:text-white">{entity.pool_balancing_type || 'roundrobin'}</span>
 					</div>
 				</div>
@@ -169,7 +170,7 @@
 				<!-- Credentials -->
 				<div>
 					<label for="credentials" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-						Credentials
+						{$t('table.col.credentials')}
 					</label>
 					{#if loadingCredentials}
 						<div class="animate-pulse bg-gray-200 dark:bg-gray-700 h-10 rounded"></div>
@@ -179,34 +180,34 @@
 							bind:value={selectedCredentials}
 							class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 						>
-							<option value="">Keep current credentials</option>
+							<option value="">{$t('entityForm.keepCurrentCredentials')}</option>
 							{#each credentials as credential}
 								<option value={credential.name}>
-									{credential.name} ({credential.endpoint?.name || 'Unknown'})
+									{credential.name} ({credential.endpoint?.name || $t('common.unknown')})
 								</option>
 							{/each}
 						</select>
 					{/if}
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-						Leave unchanged to keep current credentials
+						{$t('entityForm.leaveUnchangedCredentials')}
 					</p>
 				</div>
 
 				<!-- Pool Balancer Type -->
 				<div>
 					<label for="poolBalancer" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-						Pool Balancer Type
+						{$t('entityForm.poolBalancerType')}
 					</label>
 					<select 
 						id="poolBalancer"
 						bind:value={poolBalancerType}
 						class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 					>
-						<option value="roundrobin">Round Robin</option>
-						<option value="pack">Pack</option>
+						<option value="roundrobin">{$t('entityForm.roundRobin')}</option>
+						<option value="pack">{$t('entityForm.pack')}</option>
 					</select>
 					<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-						Round Robin distributes jobs evenly across pools, Pack fills pools in order
+						{$t('entityForm.balancerHelpShort')}
 					</p>
 				</div>
 
@@ -219,14 +220,14 @@
 						class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 					/>
 					<label for="agentMode" class="ml-2 block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Agent Mode
+						{$t('entityForm.agentMode')}
 					</label>
 					<div class="ml-2 relative group">
 						<svg class="w-4 h-4 text-gray-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 						</svg>
 						<div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-							When enabled, runners will be installed with the GARM agent via userdata install templates. This allows for enhanced runner management and control.
+							{$t('entityForm.agentModeHelp')}
 							<div class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
 						</div>
 					</div>
@@ -242,7 +243,7 @@
 							class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 						/>
 						<label for="changeWebhookSecret" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
-							Change webhook secret
+							{$t('entityForm.changeWebhookSecret')}
 						</label>
 					</div>
 
@@ -260,7 +261,7 @@
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 							/>
 							<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-								Leave empty to auto-generate a new secret
+								{$t('entityForm.leaveEmptyAutoGenerate')}
 							</p>
 						</div>
 					{/if}
@@ -274,7 +275,7 @@
 					on:click={() => dispatch('close')}
 					class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer"
 				>
-					Cancel
+					{$t('common.cancel')}
 				</button>
 				<button
 					type="submit"
@@ -284,7 +285,7 @@
 					{#if loading}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Updating...
+							{$t('form.updating')}
 						</div>
 					{:else}
 						Update {getEntityTitle()}

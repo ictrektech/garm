@@ -19,6 +19,7 @@
 	import UpdateRepositoryModal from './UpdateRepositoryModal.svelte';
 	import UpdateOrganizationModal from './UpdateOrganizationModal.svelte';
 	import UpdateEnterpriseModal from './UpdateEnterpriseModal.svelte';
+	import { t } from '$lib/i18n';
 
 	const dispatch = createEventDispatcher<{
 		close: void;
@@ -216,7 +217,7 @@
 
 	async function handleSubmit() {
 		if (!isFormValid) {
-			error = 'Please fill in all required fields';
+			error = $t('form.requiredFields');
 			return;
 		}
 
@@ -230,7 +231,7 @@
 				try {
 					parsedExtraSpecs = JSON.parse(extraSpecs);
 				} catch (e) {
-					throw new Error('Invalid JSON in extra specs');
+					throw new Error($t('form.invalidJson'));
 				}
 			}
 
@@ -266,7 +267,7 @@
 					createdScaleSet = await garmApi.createEnterpriseScaleSet(selectedEntityId, params);
 					break;
 				default:
-					throw new Error('Invalid entity level selected');
+					throw new Error($t('form.invalidEntityLevel'));
 			}
 			dispatch('submit', createdScaleSet);
 		} catch (err) {
@@ -312,8 +313,8 @@
 <Modal on:close={() => dispatch('close')}>
 	<div class="max-w-6xl w-full max-h-[90vh] overflow-y-auto">
 		<div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-			<h2 class="text-xl font-semibold text-gray-900 dark:text-white">Create New Scale Set</h2>
-			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Scale sets are only available for GitHub endpoints</p>
+			<h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$t('form.createScaleSetTitle')}</h2>
+			<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{$t('form.scaleSetGithubOnly')}</p>
 		</div>
 
 		<form on:submit|preventDefault={handleSubmit} class="p-6 space-y-6">
@@ -326,7 +327,7 @@
 			<!-- Scale Set Name -->
 			<div>
 				<label for="name" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-					Name <span class="text-red-500">*</span>
+					{$t('table.col.name')} <span class="text-red-500">*</span>
 				</label>
 				<input
 					id="name"
@@ -342,7 +343,7 @@
 			<div>
 				<fieldset>
 					<legend class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">
-						Entity Level <span class="text-red-500">*</span>
+						{$t('form.entityLevel')} <span class="text-red-500">*</span>
 					</legend>
 					<div class="grid grid-cols-3 gap-4">
 					<button
@@ -354,7 +355,7 @@
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"/>
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"/>
 						</svg>
-						<span class="text-sm font-medium text-gray-900 dark:text-white">Repository</span>
+						<span class="text-sm font-medium text-gray-900 dark:text-white">{$t('table.col.repository')}</span>
 					</button>
 					<button
 						type="button"
@@ -364,7 +365,7 @@
 						<svg class="w-8 h-8 mb-2 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
 						</svg>
-						<span class="text-sm font-medium text-gray-900 dark:text-white">Organization</span>
+						<span class="text-sm font-medium text-gray-900 dark:text-white">{$t('table.col.organization')}</span>
 					</button>
 					<button
 						type="button"
@@ -374,7 +375,7 @@
 						<svg class="w-8 h-8 mb-2 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
 						</svg>
-						<span class="text-sm font-medium text-gray-900 dark:text-white">Enterprise</span>
+						<span class="text-sm font-medium text-gray-900 dark:text-white">{$t('table.col.enterprise')}</span>
 					</button>
 					</div>
 				</fieldset>
@@ -384,12 +385,12 @@
 				<!-- Group 1: Entity & Provider Configuration -->
 				<div class="space-y-4">
 					<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-						Entity & Provider Configuration
+						{$t('form.entityProviderConfig')}
 					</h3>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div>
 							<label for="entity" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								{entityLevel.charAt(0).toUpperCase() + entityLevel.slice(1)} <span class="text-red-500">*</span>
+								{$t('table.col.' + entityLevel)} <span class="text-red-500">*</span>
 							</label>
 							{#if loadingEntities}
 								<div class="animate-pulse bg-gray-200 dark:bg-gray-700 h-10 rounded"></div>
@@ -400,13 +401,13 @@
 									required
 									class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 								>
-									<option value="">Select a {entityLevel}</option>
+									<option value="">{$t('form.selectEntity', { level: $t('table.col.' + entityLevel) })}</option>
 									{#each entities as entity}
 										<option value={entity.id}>
 											{#if entityLevel === 'repository'}
-												{(entity as any).owner}/{entity.name} ({entity.endpoint?.name || 'Unknown endpoint'})
+												{(entity as any).owner}/{entity.name} ({entity.endpoint?.name || $t('entityForm.unknownEndpoint')})
 											{:else}
-												{entity.name} ({entity.endpoint?.name || 'Unknown endpoint'})
+												{entity.name} ({entity.endpoint?.name || $t('entityForm.unknownEndpoint')})
 											{/if}
 										</option>
 									{/each}
@@ -415,7 +416,7 @@
 						</div>
 						<div>
 							<label for="provider" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Provider <span class="text-red-500">*</span>
+								{$t('table.col.provider')} <span class="text-red-500">*</span>
 							</label>
 							{#if loadingProviders}
 								<div class="animate-pulse bg-gray-200 dark:bg-gray-700 h-10 rounded"></div>
@@ -426,7 +427,7 @@
 									required
 									class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 								>
-									<option value="">Select a provider</option>
+									<option value="">{$t('form.selectProvider')}</option>
 									{#each providers as provider}
 										<option value={provider.name}>{provider.name}</option>
 									{/each}
@@ -439,12 +440,12 @@
 				<!-- Group 2: Image & OS Configuration -->
 				<div class="space-y-4">
 					<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-						Image & OS Configuration
+						{$t('form.imageOsConfig')}
 					</h3>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div>
 							<label for="image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Image <span class="text-red-500">*</span>
+								{$t('table.col.image')} <span class="text-red-500">*</span>
 							</label>
 							<input
 								id="image"
@@ -457,7 +458,7 @@
 						</div>
 						<div>
 							<label for="flavor" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Flavor <span class="text-red-500">*</span>
+								{$t('table.col.flavor')} <span class="text-red-500">*</span>
 							</label>
 							<input
 								id="flavor"
@@ -470,7 +471,7 @@
 						</div>
 						<div>
 							<label for="osType" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								OS Type
+								{$t('table.col.osType')}
 							</label>
 							<select
 								id="osType"
@@ -483,7 +484,7 @@
 						</div>
 						<div>
 							<label for="osArch" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Architecture
+								{$t('form.architecture')}
 							</label>
 							<select
 								id="osArch"
@@ -499,12 +500,12 @@
 					<!-- Template Selection -->
 					<div>
 						<label for="template" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-							Runner Install Template
+							{$t('form.template')}
 						</label>
 						{#if loadingTemplates}
 							<div class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 flex items-center">
 								<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 mr-2"></div>
-								<span class="text-sm text-gray-600 dark:text-gray-400">Loading templates...</span>
+								<span class="text-sm text-gray-600 dark:text-gray-400">{$t('form.loadingTemplates')}</span>
 							</div>
 						{:else if templates.length > 0}
 							<select
@@ -514,29 +515,29 @@
 							>
 								{#each templates as template}
 									<option value={template.id}>
-										{template.name} {template.owner_id === 'system' ? '(System)' : ''}
+										{template.name} {template.owner_id === 'system' ? $t('form.system') : ''}
 										{#if template.description} - {template.description}{/if}
 									</option>
 								{/each}
 							</select>
 							<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-								Templates define how the runner software is installed and configured.
+								{$t('form.templatesHelp')}
 								{#if selectedEntityId}
-									Showing templates for {getSelectedEntityForgeType()} {osType}.
+									{$t('form.showingTemplates', { forge: getSelectedEntityForgeType(), osType })}
 								{/if}
 							</p>
 						{:else if selectedEntityId}
 							<div class="w-full px-3 py-2 border border-yellow-300 dark:border-yellow-600 rounded-md bg-yellow-50 dark:bg-yellow-900/20 text-yellow-800 dark:text-yellow-200">
-								<p class="text-sm">No templates found for {getSelectedEntityForgeType()} {osType}.</p>
+								<p class="text-sm">{$t('form.noTemplatesFor', { forge: getSelectedEntityForgeType(), osType })}</p>
 								<p class="text-xs mt-1">
 									<a href={resolve('/templates')} class="text-yellow-700 dark:text-yellow-300 hover:underline">
-										Create a template first
-									</a> or proceed without a template to use default behavior.
+										{$t('form.createTemplateFirst')}
+									</a> {$t('form.orProceedWithoutTemplate')}
 								</p>
 							</div>
 						{:else}
 							<div class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400">
-								<p class="text-sm">Select an entity first to see available templates</p>
+								<p class="text-sm">{$t('form.selectEntityFirst')}</p>
 							</div>
 						{/if}
 					</div>
@@ -545,12 +546,12 @@
 				<!-- Group 3: Runner Limits & Timing -->
 				<div class="space-y-4">
 					<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-						Runner Limits & Timing
+						{$t('form.runnerLimitsTiming')}
 					</h3>
 					<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 						<div>
 							<label for="minIdleRunners" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Min Idle Runners
+								{$t('form.minIdleRunners')}
 							</label>
 							<input
 								id="minIdleRunners"
@@ -563,7 +564,7 @@
 						</div>
 						<div>
 							<label for="maxRunners" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Max Runners
+								{$t('form.maxRunners')}
 							</label>
 							<input
 								id="maxRunners"
@@ -576,7 +577,7 @@
 						</div>
 						<div>
 							<label for="bootstrapTimeout" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Bootstrap Timeout (min)
+								{$t('form.bootstrapTimeout')}
 							</label>
 							<input
 								id="bootstrapTimeout"
@@ -593,12 +594,12 @@
 				<!-- Group 4: Advanced Settings -->
 				<div class="space-y-4">
 					<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-						Advanced Settings
+						{$t('form.advancedSettings')}
 					</h3>
 					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div>
 							<label for="runnerPrefix" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								Runner Prefix
+								{$t('form.runnerPrefix')}
 							</label>
 							<input
 								id="runnerPrefix"
@@ -610,13 +611,13 @@
 						</div>
 						<div>
 							<label for="githubRunnerGroup" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-								GitHub Runner Group (optional)
+								{$t('form.githubRunnerGroup')}
 							</label>
 							<input
 								id="githubRunnerGroup"
 								type="text"
 								bind:value={githubRunnerGroup}
-								placeholder="Default group"
+								placeholder={$t('form.githubRunnerGroupPlaceholder')}
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 							/>
 						</div>
@@ -625,7 +626,7 @@
 					<!-- Labels -->
 					<div class="col-span-2">
 						<label for="label-input" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-							Labels
+							{$t('form.labels')}
 						</label>
 						<div class="space-y-2">
 							<div class="flex">
@@ -634,7 +635,7 @@
 									type="text"
 									bind:value={newLabel}
 									on:keydown={handleLabelKeydown}
-									placeholder="Enter a label"
+									placeholder={$t('form.labelsPlaceholder')}
 									class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 								/>
 								<button
@@ -653,7 +654,7 @@
 											<button
 												type="button"
 												on:click={() => removeLabel(index)}
-												aria-label={`Remove label ${label}`}
+												aria-label={$t('form.removeLabel', { label })}
 												class="ml-1 h-4 w-4 rounded-full hover:bg-blue-200 dark:hover:bg-blue-800 flex items-center justify-center cursor-pointer"
 											>
 												<svg class="h-3 w-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -666,14 +667,14 @@
 							{/if}
 						</div>
 						<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-							Labels are used to target workflows to this scale set. If no labels are specified, the scale set name is used as the default label.
+							{$t('form.labelsHelp')}
 						</p>
 					</div>
 
 					<!-- Extra Specs -->
 					<div>
 						<div class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-							Extra Specs (JSON)
+							{$t('form.extraSpecs')}
 						</div>
 						<JsonEditor
 							bind:value={extraSpecs}
@@ -691,7 +692,7 @@
 							class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 						/>
 						<label for="enabled" class="ml-2 block text-sm text-gray-700 dark:text-gray-300">
-							Enable scale set immediately
+							{$t('form.enableScaleSetImmediately')}
 						</label>
 					</div>
 
@@ -706,14 +707,14 @@
 								class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded disabled:opacity-50 disabled:cursor-not-allowed"
 							/>
 							<label for="enableShell" class="ml-2 block text-sm font-medium text-gray-700 dark:text-gray-300 {!entityAgentMode ? 'opacity-50' : ''}">
-								Enable Shell
+								{$t('form.enableShell')}
 							</label>
 							<div class="ml-2 relative group">
 								<svg class="w-4 h-4 text-gray-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 								</svg>
 								<div class="absolute left-full top-1/2 transform -translate-y-1/2 ml-2 w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-									This enables remote shell in the GARM agent, allowing users to connect via garm-cli or web UI using websockets.
+									{$t('form.enableShellHelp')}
 									<div class="absolute right-full top-1/2 transform -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
 								</div>
 							</div>
@@ -724,14 +725,14 @@
 									<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
 								</svg>
 								<span>
-									Shell access requires agent mode to be enabled on the {entityLevel}.
+									{$t('form.shellRequiresAgentMode', { level: $t('table.col.' + entityLevel) })}
 									{#if selectedEntityId}
 										<button
 											type="button"
 											on:click={() => showEntityUpdateModal = true}
 											class="underline hover:text-yellow-800 dark:hover:text-yellow-300 cursor-pointer"
 										>
-											Enable agent mode
+											{$t('form.enableAgentModeAction')}
 										</button>
 									{/if}
 								</span>
@@ -748,7 +749,7 @@
 					on:click={() => dispatch('close')}
 					class="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer"
 				>
-					Cancel
+					{$t('common.cancel')}
 				</button>
 				<button
 					type="submit"
@@ -758,10 +759,10 @@
 					{#if loading}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Creating...
+							{$t('form.creating')}
 						</div>
 					{:else}
-						Create Scale Set
+						{$t('form.createScaleSet')}
 					{/if}
 				</button>
 			</div>

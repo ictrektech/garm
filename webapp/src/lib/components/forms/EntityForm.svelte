@@ -3,6 +3,7 @@
 	import type { ForgeCredentials } from '$lib/api/generated/api.js';
 	import ForgeTypeSelector from '../ForgeTypeSelector.svelte';
 	import { generateSecureWebhookSecret } from '$lib/utils/crypto';
+	import { t } from '$lib/i18n';
 
 	const dispatch = createEventDispatcher<{
 		forgeTypeSelect: 'github' | 'gitea';
@@ -71,7 +72,7 @@
 {#if showEntityTypeSelector}
 	<!-- Entity type selector cards -->
 	<div>
-		<p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Entity Type</p>
+		<p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{$t('entityForm.entityType')}</p>
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 			<button
 				type="button"
@@ -84,7 +85,7 @@
 				<svg class="w-8 h-8 mx-auto mb-2 {entityType === 'repository' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
 				</svg>
-				<p class="text-sm font-medium {entityType === 'repository' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">Repository</p>
+				<p class="text-sm font-medium {entityType === 'repository' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">{$t('table.col.repository')}</p>
 			</button>
 
 			<button
@@ -98,7 +99,7 @@
 				<svg class="w-8 h-8 mx-auto mb-2 {entityType === 'organization' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
 				</svg>
-				<p class="text-sm font-medium {entityType === 'organization' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">Organization</p>
+				<p class="text-sm font-medium {entityType === 'organization' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">{$t('table.col.organization')}</p>
 			</button>
 
 			<button
@@ -114,9 +115,9 @@
 				<svg class="w-8 h-8 mx-auto mb-2 {entityType === 'enterprise' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
 				</svg>
-				<p class="text-sm font-medium {entityType === 'enterprise' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">Enterprise</p>
+				<p class="text-sm font-medium {entityType === 'enterprise' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">{$t('table.col.enterprise')}</p>
 				{#if forgeType === 'gitea'}
-					<p class="text-xs text-gray-400 mt-1">GitHub only</p>
+					<p class="text-xs text-gray-400 mt-1">{$t('entityForm.githubOnly')}</p>
 				{/if}
 			</button>
 		</div>
@@ -128,7 +129,7 @@
 	<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
 		<div>
 			<label for="{idPrefix}owner" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-				Owner <span class="text-red-500">*</span>
+				{$t('table.col.owner')} <span class="text-red-500">*</span>
 			</label>
 			<input
 				type="text"
@@ -167,7 +168,7 @@
 			required
 			autocomplete="off"
 			class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-			placeholder="Enter {entityType} name"
+			placeholder={$t('entityForm.enterName', { entity: $t('table.col.' + entityType) })}
 		/>
 	</div>
 {/if}
@@ -177,7 +178,7 @@
 {#if showCredentialsSelector}
 	<div>
 		<label for="{idPrefix}credentials" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Credentials
+			{$t('table.col.credentials')}
 		</label>
 		<select
 			id="{idPrefix}credentials"
@@ -186,10 +187,10 @@
 			required
 			class="block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white sm:text-sm"
 		>
-			<option value="">Select credentials...</option>
+			<option value="">{$t('entityForm.selectCredentials')}</option>
 			{#each filteredCredentials as credential}
 				<option value={credential.name}>
-					{credential.name} ({credential.endpoint?.name || 'Unknown endpoint'})
+					{credential.name} ({credential.endpoint?.name || $t('entityForm.unknownEndpoint')})
 				</option>
 			{/each}
 		</select>
@@ -197,7 +198,7 @@
 {:else if fixedCredentialsName}
 	<div>
 		<label for="{idPrefix}credentials" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-			Credentials
+			{$t('table.col.credentials')}
 		</label>
 		<input
 			type="text"
@@ -213,15 +214,15 @@
 <div>
 	<div class="flex items-center mb-1">
 		<label for="{idPrefix}balancer" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-			Pool Balancer Type
+			{$t('entityForm.poolBalancerType')}
 		</label>
 		<div class="ml-2 relative group">
 			<svg class="w-4 h-4 text-gray-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 			</svg>
 			<div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-				<div class="mb-2"><strong>Round Robin:</strong> Cycles through pools in turn. Job 1 → Pool 1, Job 2 → Pool 2, etc.</div>
-				<div><strong>Pack:</strong> Uses first available pool until full, then moves to next.</div>
+				<div class="mb-2"><strong>{$t('entityForm.roundRobin')}:</strong> {$t('entityForm.roundRobinHelp')}</div>
+				<div><strong>{$t('entityForm.pack')}:</strong> {$t('entityForm.packHelp')}</div>
 				<div class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
 			</div>
 		</div>
@@ -231,8 +232,8 @@
 		bind:value={poolBalancerType}
 		class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
 	>
-		<option value="roundrobin">Round Robin</option>
-		<option value="pack">Pack</option>
+		<option value="roundrobin">{$t('entityForm.roundRobin')}</option>
+		<option value="pack">{$t('entityForm.pack')}</option>
 	</select>
 </div>
 
@@ -245,14 +246,14 @@
 		class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 	/>
 	<label for="{idPrefix}agent-mode" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-		Agent Mode
+		{$t('entityForm.agentMode')}
 	</label>
 	<div class="ml-2 relative group">
 		<svg class="w-4 h-4 text-gray-400 cursor-help" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
 		</svg>
 		<div class="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-80 p-3 bg-gray-900 text-white text-xs rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-			When enabled, runners will be installed with the GARM agent via userdata install templates.
+			{$t('entityForm.agentModeHelpShort')}
 			<div class="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
 		</div>
 	</div>
@@ -261,7 +262,7 @@
 <!-- Webhook Configuration -->
 {#if entityType !== 'enterprise'}
 	<div class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-		<p class="text-sm font-medium text-gray-700 dark:text-gray-300">Webhook Configuration</p>
+		<p class="text-sm font-medium text-gray-700 dark:text-gray-300">{$t('entityForm.webhookConfiguration')}</p>
 		<div class="flex items-center">
 			<input
 				id="{idPrefix}install-webhook"
@@ -270,7 +271,7 @@
 				class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 			/>
 			<label for="{idPrefix}install-webhook" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-				Install Webhook
+				{$t('entityForm.installWebhook')}
 			</label>
 		</div>
 
@@ -282,7 +283,7 @@
 				class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 			/>
 			<label for="{idPrefix}generate-secret" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-				Auto-generate webhook secret
+				{$t('entityForm.autoGenerateWebhookSecret')}
 			</label>
 		</div>
 
@@ -291,18 +292,18 @@
 				type="password"
 				bind:value={webhookSecret}
 				class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-				placeholder="Enter webhook secret"
+				placeholder={$t('entityForm.webhookSecretPlaceholder')}
 			/>
 		{:else}
-			<p class="text-xs text-gray-500 dark:text-gray-400">Webhook secret will be automatically generated</p>
+			<p class="text-xs text-gray-500 dark:text-gray-400">{$t('entityForm.webhookSecretAuto')}</p>
 		{/if}
 	</div>
 {:else}
 	<!-- Enterprise: manual webhook secret -->
 	<div class="space-y-3 border-t border-gray-200 dark:border-gray-700 pt-4">
-		<p class="text-sm font-medium text-gray-700 dark:text-gray-300">Webhook Secret</p>
+		<p class="text-sm font-medium text-gray-700 dark:text-gray-300">{$t('entityForm.webhookSecretSection')}</p>
 		<p class="text-xs text-gray-500 dark:text-gray-400">
-			Enterprise webhooks must be configured manually. Provide a webhook secret here that matches your enterprise webhook configuration.
+			{$t('entityForm.enterpriseWebhookManual')}
 		</p>
 		<div class="flex items-center">
 			<input
@@ -312,7 +313,7 @@
 				class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 			/>
 			<label for="{idPrefix}generate-secret-ent" class="ml-2 text-sm text-gray-700 dark:text-gray-300">
-				Auto-generate webhook secret
+				{$t('entityForm.autoGenerateWebhookSecret')}
 			</label>
 		</div>
 		{#if !autoGenerateSecret}
@@ -320,7 +321,7 @@
 				type="password"
 				bind:value={webhookSecret}
 				class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-				placeholder="Enter webhook secret"
+				placeholder={$t('entityForm.webhookSecretPlaceholder')}
 			/>
 		{/if}
 	</div>

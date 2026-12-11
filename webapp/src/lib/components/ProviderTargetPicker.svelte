@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { garmApi, type ProviderTarget } from '$lib/api/client.js';
+	import { t } from '$lib/i18n';
 
 	// Provider name comes from the surrounding form. The picker only renders when
 	// the provider publishes a target list, so a plain provider keeps the old
@@ -192,20 +193,20 @@
 		role="alert"
 		class="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800 dark:border-red-700 dark:bg-red-900/30 dark:text-red-200"
 	>
-		<p class="font-medium">Cannot load deployment targets for {provider}</p>
+		<p class="font-medium">{$t('providers.cannotLoadTargets', { provider })}</p>
 		<p class="mt-1 break-words">{problem}</p>
 		<p class="mt-1 text-xs">
-			Check the service token on the Providers page, then use Test there.
+			{$t('providers.checkToken')}
 		</p>
 	</div>
 {:else if targets.length > 0}
 	<div>
 		<label
 			for="providerTarget"
-			title="A profile lets the scheduler pick a node by load. A specific node pins the pool to one machine. Either way the node has to be granted to this app in V-Scheduler, otherwise creating an instance fails with 403."
+			title={$t('providers.targetHelp')}
 			class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
 		>
-			Deployment Target
+			{$t('providers.deploymentTarget')}
 		</label>
 		<select
 			id="providerTarget"
@@ -213,35 +214,39 @@
 			on:change={(event) => apply(event.currentTarget.value)}
 			class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
 		>
-			<option value="">Not specified (edit extra specs below)</option>
+			<option value="">{$t('providers.notSpecified')}</option>
 			{#if staleSelection}
-				<option value={selection} disabled>{staleLabel(selection)} (not in the current list)</option>
+				<option value={selection} disabled>{$t('providers.staleNotInList', { label: staleLabel(selection) })}</option>
 			{/if}
 			{#if profiles.length > 0}
-				<optgroup label="Profile (node picked by the scheduler)">
+				<optgroup label={$t('providers.profileGroup')}>
 					{#each profiles as group}
 						<option value={`profile:${group.profile}`}>
-							{group.profile} ({group.online} online)
+							{$t('providers.profileOption', { profile: group.profile, count: group.online })}
 						</option>
 					{/each}
 				</optgroup>
 			{/if}
-			<optgroup label="Specific node (pinned)">
+			<optgroup label={$t('providers.nodeGroup')}>
 				{#each targets as node}
 					<option value={`node:${node.id}`} disabled={node.status !== 'online'}>
-						{node.name || node.id} ({node.profile || 'no profile'}, {node.arch || 'unknown arch'},
-						{node.status || 'unknown'})
+						{$t('providers.nodeOption', {
+							name: node.name || node.id,
+							profile: node.profile || $t('providers.noProfile'),
+							arch: node.arch || $t('providers.unknownArch'),
+							status: node.status || $t('common.unknown')
+						})}
 					</option>
 				{/each}
 			</optgroup>
 		</select>
 		{#if resolvedImage}
 			<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-				Image: <code class="font-mono">{resolvedImage}</code>
+				{$t('providers.imageLabel')} <code class="font-mono">{resolvedImage}</code>
 			</p>
 		{:else}
 			<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-				Profile picks by load. Node pins. Both need a V-Scheduler grant.
+				{$t('providers.profilePicksByLoad')}
 			</p>
 		{/if}
 	</div>
