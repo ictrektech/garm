@@ -29,7 +29,7 @@
 				 'bg-blue-100 dark:bg-blue-900';
 </script>
 
-<Modal on:close={() => dispatch('close')}>
+<Modal on:close={() => dispatch('close')} width="max-w-xl">
 	<div class="max-w-xl w-full p-6">
 		<div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full {bgColor} mb-4">
 			{#if variant === 'danger'}

@@ -5,6 +5,9 @@
 		close: void;
 	}>();
 
+	// The card sizes itself to this width; its content only fills, never sets, the width.
+	export let width = 'max-w-2xl';
+
 	function handleBackdropClick() {
 		dispatch('close');
 	}
@@ -31,7 +34,7 @@
 	<!-- svelte-ignore a11y-click-events-have-key-events -->
 	<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 	<div 
-		class="relative mx-auto bg-white dark:bg-gray-800 rounded-lg shadow-lg" 
+		class="relative mx-auto w-full {width} bg-white dark:bg-gray-800 rounded-lg shadow-lg" 
 		on:click={handleContentClick}
 		role="document"
 	>
