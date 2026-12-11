@@ -6,6 +6,7 @@
 	import Button from '$lib/components/Button.svelte';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { themeStore } from '$lib/stores/theme.js';
+	import { t } from '$lib/i18n';
 
 	let username = '';
 	let password = '';
@@ -25,7 +26,7 @@
 
 	async function handleLogin() {
 		if (!username || !password) {
-			error = 'Please enter both username and password';
+			error = $t('login.missingFields');
 			return;
 		}
 
@@ -50,7 +51,7 @@
 </script>
 
 <svelte:head>
-	<title>Login - GARM</title>
+	<title>{$t('login.pageTitle')}</title>
 </svelte:head>
 
 <div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
@@ -69,17 +70,17 @@
 				/>
 			</div>
 			<h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
-				Sign in to GARM
+				{$t('login.heading')}
 			</h2>
 			<p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-				GitHub Actions Runner Manager
+				{$t('login.subtitle')}
 			</p>
 		</div>
 
 		<form class="mt-8 space-y-6" on:submit|preventDefault={handleLogin}>
 			<div class="rounded-md shadow-sm -space-y-px">
 				<div>
-					<label for="username" class="sr-only">Username</label>
+					<label for="username" class="sr-only">{$t('login.username')}</label>
 					<input
 						id="username"
 						name="username"
@@ -88,12 +89,12 @@
 						bind:value={username}
 						on:keypress={handleKeyPress}
 						class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-700 rounded-t-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-						placeholder="Username"
+						placeholder={$t('login.username')}
 						disabled={loading}
 					/>
 				</div>
 				<div>
-					<label for="password" class="sr-only">Password</label>
+					<label for="password" class="sr-only">{$t('login.password')}</label>
 					<input
 						id="password"
 						name="password"
@@ -102,7 +103,7 @@
 						bind:value={password}
 						on:keypress={handleKeyPress}
 						class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white bg-white dark:bg-gray-700 rounded-b-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-						placeholder="Password"
+						placeholder={$t('login.password')}
 						disabled={loading}
 					/>
 				</div>
@@ -134,7 +135,7 @@
 					disabled={loading}
 					loading={loading}
 				>
-					{loading ? 'Signing in...' : 'Sign in'}
+					{loading ? $t('login.submitting') : $t('login.submit')}
 				</Button>
 			</div>
 		</form>

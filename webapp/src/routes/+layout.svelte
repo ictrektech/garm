@@ -6,12 +6,14 @@
 	import { resolve } from '$app/paths';
 	import { auth, authStore } from '$lib/stores/auth.js';
 	import { themeStore } from '$lib/stores/theme.js';
+	import { initLocale, t } from '$lib/i18n';
 	import Navigation from '$lib/components/Navigation.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	
 	onMount(() => {
 		auth.init();
 		themeStore.init();
+		initLocale();
 	});
 
 	// Reactive redirect logic - handles all redirects
@@ -39,14 +41,14 @@
 </script>
 
 <svelte:head>
-	<title>GARM - GitHub Actions Runner Manager</title>
+	<title>{$t('app.pageTitle')}</title>
 </svelte:head>
 
 {#if $authStore.loading}
 	<div class="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
 		<div class="text-center">
 			<div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-			<p class="mt-4 text-gray-500 dark:text-gray-400">Loading...</p>
+			<p class="mt-4 text-gray-500 dark:text-gray-400">{$t('app.loading')}</p>
 		</div>
 	</div>
 {:else if shouldShowLoginPage || shouldShowInitPage}
@@ -72,9 +74,9 @@
 			<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
 			<p class="text-gray-600 dark:text-gray-400">
 				{#if $authStore.needsInitialization}
-					Redirecting to initialization...
+					{$t('app.redirectingInit')}
 				{:else}
-					Redirecting to login...
+					{$t('app.redirectingLogin')}
 				{/if}
 			</p>
 		</div>

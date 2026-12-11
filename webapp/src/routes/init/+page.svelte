@@ -7,6 +7,7 @@
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { APP_BASE_PATH } from '$lib/base-path';
 	import Button from '$lib/components/Button.svelte';
+	import { t } from '$lib/i18n';
 
 	let username = 'admin';
 	let email = 'admin@garm.local';
@@ -65,10 +66,7 @@
 				}
 			);
 			
-			toastStore.success(
-				'GARM Initialized',
-				'GARM has been successfully initialized. Welcome!'
-			);
+			toastStore.success($t('init.toastTitle'), $t('init.toastBody'));
 			
 			// Redirect will happen automatically via reactive statement when auth state updates
 		} catch (err) {
@@ -105,7 +103,7 @@
 </script>
 
 <svelte:head>
-	<title>Initialize GARM - First Run Setup</title>
+	<title>{$t('init.pageTitle')}</title>
 </svelte:head>
 
 <div class="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -123,10 +121,10 @@
 			/>
 		</div>
 		<h1 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">
-			Welcome to GARM
+			{$t('init.heading')}
 		</h1>
 		<p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">
-			Complete the first-run setup to get started
+			{$t('init.subtitle')}
 		</p>
 	</div>
 
@@ -141,10 +139,10 @@
 				</div>
 				<div class="ml-3">
 					<h3 class="text-sm font-medium text-blue-800 dark:text-blue-200">
-						First-Run Initialization
+						{$t('init.infoTitle')}
 					</h3>
 					<div class="mt-2 text-sm text-blue-700 dark:text-blue-300">
-						<p>GARM needs to be initialized before first use. This will create the admin user and generate a unique controller ID for this installation.</p>
+						<p>{$t('init.infoBody')}</p>
 					</div>
 				</div>
 			</div>
@@ -156,7 +154,7 @@
 				<!-- Username -->
 				<div>
 					<label for="username" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Username
+						{$t('init.username')}
 					</label>
 					<div class="mt-1">
 						<input
@@ -166,11 +164,11 @@
 							required
 							bind:value={username}
 							class="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm {!isValidUsername && username.length > 0 ? 'border-red-300 dark:border-red-600' : ''}"
-							placeholder="Enter admin username"
+							placeholder={$t('init.usernamePlaceholder')}
 						/>
 						{#if !isValidUsername && username.length > 0}
 							<p class="mt-2 text-sm text-red-600 dark:text-red-400">
-								Username is required
+								{$t('init.usernameRequired')}
 							</p>
 						{/if}
 					</div>
@@ -179,7 +177,7 @@
 				<!-- Email -->
 				<div>
 					<label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Email Address
+						{$t('init.email')}
 					</label>
 					<div class="mt-1">
 						<input
@@ -189,11 +187,11 @@
 							required
 							bind:value={email}
 							class="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm {!isValidEmail && email.length > 0 ? 'border-red-300 dark:border-red-600' : ''}"
-							placeholder="admin@example.com"
+							placeholder={$t('init.emailPlaceholder')}
 						/>
 						{#if !isValidEmail && email.length > 0}
 							<p class="mt-2 text-sm text-red-600 dark:text-red-400">
-								Please enter a valid email address
+								{$t('init.emailInvalid')}
 							</p>
 						{/if}
 					</div>
@@ -202,7 +200,7 @@
 				<!-- Full Name -->
 				<div>
 					<label for="fullName" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Full Name
+						{$t('init.fullName')}
 					</label>
 					<div class="mt-1">
 						<input
@@ -212,11 +210,11 @@
 							required
 							bind:value={fullName}
 							class="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm {!isValidFullName && fullName.length > 0 ? 'border-red-300 dark:border-red-600' : ''}"
-							placeholder="Enter full name"
+							placeholder={$t('init.fullNamePlaceholder')}
 						/>
 						{#if !isValidFullName && fullName.length > 0}
 							<p class="mt-2 text-sm text-red-600 dark:text-red-400">
-								Full name is required
+								{$t('init.fullNameRequired')}
 							</p>
 						{/if}
 					</div>
@@ -225,7 +223,7 @@
 				<!-- Password -->
 				<div>
 					<label for="password" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Password
+						{$t('init.password')}
 					</label>
 					<div class="mt-1">
 						<input
@@ -235,11 +233,11 @@
 							required
 							bind:value={password}
 							class="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm {!isValidPassword && password.length > 0 ? 'border-red-300 dark:border-red-600' : ''}"
-							placeholder="Choose a strong password"
+							placeholder={$t('init.passwordPlaceholder')}
 						/>
 						{#if !isValidPassword && password.length > 0}
 							<p class="mt-2 text-sm text-red-600 dark:text-red-400">
-								Password must be at least 8 characters long
+								{$t('init.passwordTooShort')}
 							</p>
 						{/if}
 					</div>
@@ -248,7 +246,7 @@
 				<!-- Confirm Password -->
 				<div>
 					<label for="confirmPassword" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-						Confirm Password
+						{$t('init.confirmPassword')}
 					</label>
 					<div class="mt-1">
 						<input
@@ -258,11 +256,11 @@
 							required
 							bind:value={confirmPassword}
 							class="appearance-none block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white sm:text-sm {!isValidConfirmPassword && confirmPassword.length > 0 ? 'border-red-300 dark:border-red-600' : ''}"
-							placeholder="Confirm your password"
+							placeholder={$t('init.confirmPasswordPlaceholder')}
 						/>
 						{#if !isValidConfirmPassword && confirmPassword.length > 0}
 							<p class="mt-2 text-sm text-red-600 dark:text-red-400">
-								Passwords do not match
+								{$t('init.passwordMismatch')}
 							</p>
 						{/if}
 					</div>
@@ -284,7 +282,7 @@
 						>
 							<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
 						</svg>
-						Advanced Configuration (Optional)
+						{$t('init.advanced')}
 					</Button>
 
 					{#if showAdvanced}
@@ -293,7 +291,7 @@
 								<!-- Metadata URL -->
 								<div>
 									<label for="metadataUrl" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-										Metadata URL
+										{$t('init.metadataUrl')}
 									</label>
 									<div class="mt-1">
 										<input
@@ -305,7 +303,7 @@
 											placeholder="https://garm.example.com/api/v1/metadata"
 										/>
 										<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-											URL where runners can fetch metadata and setup information.
+											{$t('init.metadataHelp')}
 										</p>
 									</div>
 								</div>
@@ -313,7 +311,7 @@
 								<!-- Callback URL -->
 								<div>
 									<label for="callbackUrl" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-										Callback URL
+										{$t('init.callbackUrl')}
 									</label>
 									<div class="mt-1">
 										<input
@@ -325,7 +323,7 @@
 											placeholder="https://garm.example.com/api/v1/callbacks"
 										/>
 										<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-											URL where runners send status updates and lifecycle events.
+											{$t('init.callbackHelp')}
 										</p>
 									</div>
 								</div>
@@ -333,7 +331,7 @@
 								<!-- Webhook URL -->
 								<div>
 									<label for="webhookUrl" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-										Webhook URL
+										{$t('init.webhookUrl')}
 									</label>
 									<div class="mt-1">
 										<input
@@ -345,7 +343,7 @@
 											placeholder="https://garm.example.com/webhooks"
 										/>
 										<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-											URL where GitHub/Gitea will send webhook events for job notifications.
+											{$t('init.webhookHelp')}
 										</p>
 									</div>
 								</div>
@@ -353,7 +351,7 @@
 								<!-- Agent URL -->
 								<div>
 									<label for="agentUrl" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-										Agent URL
+										{$t('init.agentUrl')}
 									</label>
 									<div class="mt-1">
 										<input
@@ -365,7 +363,7 @@
 											placeholder="https://garm.example.com/agent"
 										/>
 										<p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-											URL where GARM agents will connect. Must allow websocket connections.
+											{$t('init.agentHelp')}
 										</p>
 									</div>
 								</div>
@@ -385,24 +383,24 @@
 							</div>
 							<div class="ml-3">
 								<h3 class="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-									Please complete all required fields
+									{$t('init.incomplete')}
 								</h3>
 								<div class="mt-2 text-sm text-yellow-700 dark:text-yellow-300">
 									<ul class="list-disc list-inside space-y-1">
 										{#if !isValidUsername}
-											<li>Enter a username</li>
+											<li>{$t('init.needUsername')}</li>
 										{/if}
 										{#if !isValidEmail}
-											<li>Enter a valid email address</li>
+											<li>{$t('init.needEmail')}</li>
 										{/if}
 										{#if !isValidFullName}
-											<li>Enter your full name</li>
+											<li>{$t('init.needFullName')}</li>
 										{/if}
 										{#if !isValidPassword}
-											<li>Enter a password with at least 8 characters</li>
+											<li>{$t('init.needPassword')}</li>
 										{/if}
 										{#if !isValidConfirmPassword}
-											<li>Confirm your password</li>
+											<li>{$t('init.needConfirm')}</li>
 										{/if}
 									</ul>
 								</div>
@@ -437,7 +435,7 @@
 						{loading}
 						disabled={!isValid || loading}
 					>
-						{loading ? 'Initializing...' : 'Initialize GARM'}
+						{loading ? $t('init.submitting') : $t('init.submit')}
 					</Button>
 				</div>
 			</form>
@@ -446,9 +444,9 @@
 			<div class="mt-6">
 				<div class="text-center">
 					<p class="text-xs text-gray-500 dark:text-gray-400">
-						This will create the admin user, generate a unique controller ID, and configure the required URLs for your GARM installation.
+						{$t('init.footnote')}
 						<br />
-						Make sure to remember these credentials as they cannot be recovered.
+						{$t('init.footnoteWarning')}
 					</p>
 				</div>
 			</div>
