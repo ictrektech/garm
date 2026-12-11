@@ -163,7 +163,7 @@
 
 {#if !admin}
 	<div class="mt-6 rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-sm text-yellow-800 dark:border-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-200">
-		Only administrators can read or change these settings.
+		{$t('providers.adminOnly')}
 	</div>
 {/if}
 
@@ -199,12 +199,12 @@
 				</div>
 
 				{#if state.loading}
-					<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">Loading…</p>
+					<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">{$t('common.loading')}</p>
 				{:else if state.error && !state.config}
 					<p role="alert" class="mt-4 text-sm text-red-600 dark:text-red-400">{state.error}</p>
 				{:else if !state.config?.supported}
 					<p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-						This provider does not use garm runner settings, so there is nothing to configure.
+						{$t('providers.nothingToConfigure')}
 					</p>
 				{:else}
 					{#if state.error}
@@ -235,7 +235,7 @@
 										class="ml-auto text-blue-600 hover:underline dark:text-blue-400"
 										on:click={() => patch(index, { replacingToken: true, token: '' })}
 									>
-										Replace
+										{$t('providers.replace')}
 									</button>
 								</div>
 							{:else}
