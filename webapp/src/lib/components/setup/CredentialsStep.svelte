@@ -8,6 +8,7 @@
 	import { toastStore } from '$lib/stores/toast.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { getForgeIcon } from '$lib/utils/common.js';
+	import { t } from '$lib/i18n';
 
 	const AuthType = { PAT: 'pat', APP: 'app' } as const;
 
@@ -123,9 +124,9 @@
 
 <div class="space-y-6">
 	<div>
-		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">Configure Credentials</h2>
+		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$t('setup.configureCredentials')}</h2>
 		<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-			Set up authentication for your forge endpoint.
+			{$t('setup.credentialsIntro')}
 		</p>
 	</div>
 
@@ -133,7 +134,7 @@
 	<div class="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
 		<div class="flex-shrink-0">{@html getForgeIcon(forgeType, 'w-5 h-5')}</div>
 		<div class="text-sm">
-			<span class="text-gray-500 dark:text-gray-400">Endpoint:</span>
+			<span class="text-gray-500 dark:text-gray-400">{$t('setup.endpointLabel')}</span>
 			<span class="font-medium text-gray-900 dark:text-white ml-1">{endpointName}</span>
 		</div>
 	</div>
@@ -154,7 +155,7 @@
 					? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
 					: 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}"
 		>
-			Use Existing
+			{$t('setup.useExisting')}
 		</button>
 		<button
 			type="button"
@@ -164,7 +165,7 @@
 					? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
 					: 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}"
 		>
-			Create New
+			{$t('setup.createNew')}
 		</button>
 	</div>
 
@@ -172,11 +173,11 @@
 		{#if loadingCredentials}
 			<div class="text-center py-8">
 				<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-				<p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading credentials...</p>
+				<p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{$t('setup.loadingCredentials')}</p>
 			</div>
 		{:else if matchingCredentials.length === 0}
 			<div class="text-center py-8">
-				<p class="text-sm text-gray-500 dark:text-gray-400">No credentials found for endpoint <strong>{endpointName}</strong>. Create new credentials to continue.</p>
+				<p class="text-sm text-gray-500 dark:text-gray-400">{$t('setup.noCredentialsFor', { name: endpointName })}</p>
 			</div>
 		{:else}
 			<div class="space-y-3">
@@ -216,7 +217,7 @@
 			<div class="flex justify-between pt-4">
 				<button type="button" on:click={() => dispatch('back')}
 					class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md cursor-pointer">
-					Back
+					{$t('setup.back')}
 				</button>
 				<button
 					type="button"
@@ -225,7 +226,7 @@
 					class="px-6 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors
 						{selectedCredential ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 				>
-					Continue
+					{$t('setup.continue')}
 				</button>
 			</div>
 		{/if}
@@ -243,7 +244,7 @@
 			<div class="flex justify-between pt-4">
 				<button type="button" on:click={() => dispatch('back')}
 					class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md cursor-pointer">
-					Back
+					{$t('setup.back')}
 				</button>
 				<button
 					type="submit"
@@ -254,10 +255,10 @@
 					{#if creating}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Creating...
+							{$t('setup.creating')}
 						</div>
 					{:else}
-						Create & Continue
+						{$t('setup.createContinue')}
 					{/if}
 				</button>
 			</div>

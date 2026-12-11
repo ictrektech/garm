@@ -7,6 +7,7 @@
 	import { toastStore } from '$lib/stores/toast.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { getForgeIcon } from '$lib/utils/common.js';
+	import { t } from '$lib/i18n';
 
 	export let endpointName: string = '';
 
@@ -103,7 +104,10 @@
 				await garmApi.createGiteaEndpoint(endpointParams);
 			}
 
-			toastStore.success('Endpoint Created', `Endpoint ${formData.name} has been created successfully.`);
+			toastStore.success(
+				$t('endpoint.created'),
+				$t('endpoint.createdBody', { name: formData.name })
+			);
 			dispatch('complete', { endpointName: formData.name, forgeType: selectedForgeType as 'github' | 'gitea' });
 		} catch (err) {
 			error = extractAPIError(err);
@@ -123,9 +127,9 @@
 
 <div class="space-y-6">
 	<div>
-		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">Select Forge Endpoint</h2>
+		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$t('setup.selectForgeEndpoint')}</h2>
 		<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-			Choose an existing endpoint or create a new one to connect to GitHub or Gitea.
+			{$t('setup.endpointIntro')}
 		</p>
 	</div>
 
@@ -145,7 +149,7 @@
 					? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
 					: 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}"
 		>
-			Use Existing
+			{$t('setup.useExisting')}
 		</button>
 		<button
 			type="button"
@@ -155,7 +159,7 @@
 					? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
 					: 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'}"
 		>
-			Create New
+			{$t('setup.createNew')}
 		</button>
 	</div>
 
@@ -164,11 +168,11 @@
 		{#if loadingEndpoints}
 			<div class="text-center py-8">
 				<div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-				<p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Loading endpoints...</p>
+				<p class="mt-2 text-sm text-gray-500 dark:text-gray-400">{$t('setup.loadingEndpoints')}</p>
 			</div>
 		{:else if endpoints.length === 0}
 			<div class="text-center py-8">
-				<p class="text-sm text-gray-500 dark:text-gray-400">No endpoints found. Create a new one to get started.</p>
+				<p class="text-sm text-gray-500 dark:text-gray-400">{$t('setup.noEndpoints')}</p>
 			</div>
 		{:else}
 			<div class="space-y-3">
@@ -212,7 +216,7 @@
 					class="px-6 py-2 text-sm font-medium text-white rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 dark:focus:ring-offset-gray-900 transition-colors
 						{selectedEndpoint ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-400 cursor-not-allowed'}"
 				>
-					Continue
+					{$t('setup.continue')}
 				</button>
 			</div>
 		{/if}
@@ -236,10 +240,10 @@
 					{#if creating}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Creating...
+							{$t('setup.creating')}
 						</div>
 					{:else}
-						Create & Continue
+						{$t('setup.createContinue')}
 					{/if}
 				</button>
 			</div>

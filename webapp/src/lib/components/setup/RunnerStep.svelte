@@ -6,6 +6,7 @@
 	import { toastStore } from '$lib/stores/toast.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { getForgeIcon } from '$lib/utils/common.js';
+	import { t } from '$lib/i18n';
 
 	export let endpointName: string;
 	export let forgeType: 'github' | 'gitea' | '';
@@ -170,7 +171,7 @@
 						break;
 				}
 				runnerId = created?.id || '';
-				toastStore.success('Pool Created', `Pool has been created successfully for ${entityName}.`);
+				toastStore.success($t('pool.created'), $t('setup.poolCreatedBody', { entity: entityName }));
 			} else {
 				const params: CreateScaleSetParams = {
 					name: scaleSetName.trim(),
@@ -203,7 +204,10 @@
 						break;
 				}
 				runnerId = String(created?.id || '');
-				toastStore.success('Scale Set Created', `Scale set "${scaleSetName}" has been created successfully for ${entityName}.`);
+				toastStore.success(
+					$t('scaleset.created'),
+					$t('setup.scaleSetCreatedBody', { name: scaleSetName, entity: entityName })
+				);
 			}
 
 			dispatch('complete', { runnerType, runnerId });
@@ -217,9 +221,9 @@
 
 <div class="space-y-6">
 	<div>
-		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">Create Runner</h2>
+		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$t('setup.createRunner')}</h2>
 		<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-			Configure a pool or scale set to manage your runners.
+			{$t('setup.runnerIntro')}
 		</p>
 	</div>
 
@@ -243,7 +247,7 @@
 
 	<!-- Runner type selector -->
 	<div>
-		<p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Runner Type</p>
+		<p class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">{$t('setup.runnerType')}</p>
 		<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
 			<button
 				type="button"
@@ -256,8 +260,8 @@
 				<svg class="w-8 h-8 mx-auto mb-2 {runnerType === 'pool' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
 				</svg>
-				<p class="text-sm font-medium {runnerType === 'pool' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">Pool</p>
-				<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Standard runner pool</p>
+				<p class="text-sm font-medium {runnerType === 'pool' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">{$t('setup.runnerPool')}</p>
+				<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{$t('setup.runnerPoolDesc')}</p>
 			</button>
 
 			<button
@@ -273,8 +277,8 @@
 				<svg class="w-8 h-8 mx-auto mb-2 {runnerType === 'scaleset' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
 				</svg>
-				<p class="text-sm font-medium {runnerType === 'scaleset' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">Scale Set</p>
-				<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{forgeType === 'gitea' ? 'GitHub only' : 'GitHub Actions Runner Scale Sets'}</p>
+				<p class="text-sm font-medium {runnerType === 'scaleset' ? 'text-blue-600 dark:text-blue-400' : 'text-gray-900 dark:text-white'}">{$t('setup.runnerScaleSet')}</p>
+				<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{forgeType === 'gitea' ? $t('entityForm.githubOnly') : $t('setup.runnerScaleSetDesc')}</p>
 			</button>
 		</div>
 	</div>
@@ -302,7 +306,7 @@
 			<!-- Provider & Image Configuration -->
 			<div class="space-y-4">
 				<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-					Provider & Image
+					{$t('setup.providerImage')}
 				</h3>
 
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -319,7 +323,7 @@
 								required
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
 							>
-								<option value="">Select a provider</option>
+								<option value="">{$t('form.selectProvider')}</option>
 								{#each providers as provider}
 									<option value={provider.name}>{provider.name} ({provider.description || provider.type})</option>
 								{/each}
@@ -329,7 +333,7 @@
 
 					<div>
 						<label for="runner-template" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Runner Install Template
+							{$t('form.template')}
 						</label>
 						{#if loadingTemplates}
 							<div class="animate-pulse bg-gray-200 dark:bg-gray-700 h-10 rounded"></div>
@@ -339,7 +343,7 @@
 								bind:value={selectedTemplate}
 								class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
 							>
-								<option value={undefined}>No template</option>
+								<option value={undefined}>{$t('setup.noTemplate')}</option>
 								{#each templates as template}
 									<option value={template.id}>{template.name}{template.owner_id === 'system' ? ' (System)' : ''}</option>
 								{/each}
@@ -351,7 +355,7 @@
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div>
 						<label for="runner-image" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Image <span class="text-red-500">*</span>
+							{$t('table.col.image')} <span class="text-red-500">*</span>
 						</label>
 						<input
 							type="text"
@@ -366,7 +370,7 @@
 
 					<div>
 						<label for="runner-flavor" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Flavor <span class="text-red-500">*</span>
+							{$t('table.col.flavor')} <span class="text-red-500">*</span>
 						</label>
 						<input
 							type="text"
@@ -383,7 +387,7 @@
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div>
 						<label for="runner-os-type" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							OS Type
+							{$t('table.col.osType')}
 						</label>
 						<select
 							id="runner-os-type"
@@ -397,7 +401,7 @@
 
 					<div>
 						<label for="runner-os-arch" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Architecture
+							{$t('form.architecture')}
 						</label>
 						<select
 							id="runner-os-arch"
@@ -415,13 +419,13 @@
 			<!-- Runner Scaling -->
 			<div class="space-y-4">
 				<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-					Scaling Configuration
+					{$t('setup.scaling')}
 				</h3>
 
 				<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
 					<div>
 						<label for="runner-min-idle" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Min Idle Runners
+							{$t('form.minIdleRunners')}
 						</label>
 						<input
 							type="number"
@@ -435,7 +439,7 @@
 
 					<div>
 						<label for="runner-max" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Max Runners
+							{$t('form.maxRunners')}
 						</label>
 						<input
 							type="number"
@@ -449,7 +453,7 @@
 
 					<div>
 						<label for="runner-timeout" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Bootstrap Timeout (min)
+							{$t('form.bootstrapTimeout')}
 						</label>
 						<input
 							type="number"
@@ -466,13 +470,13 @@
 			<!-- Advanced Settings -->
 			<div class="space-y-4">
 				<h3 class="text-lg font-medium text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-2">
-					Advanced Settings
+					{$t('form.advancedSettings')}
 				</h3>
 
 				<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 					<div>
 						<label for="runner-prefix" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Runner Prefix
+							{$t('form.runnerPrefix')}
 						</label>
 						<input
 							type="text"
@@ -487,7 +491,7 @@
 					{#if runnerType === 'pool'}
 						<div>
 							<label for="runner-priority" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-								Priority
+								{$t('form.priority')}
 							</label>
 							<input
 								type="number"
@@ -502,7 +506,7 @@
 
 					<div>
 						<label for="runner-group" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							GitHub Runner Group
+							{$t('form.githubRunnerGroup')}
 						</label>
 						<input
 							type="text"
@@ -510,7 +514,7 @@
 							bind:value={githubRunnerGroup}
 							autocomplete="off"
 							class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-							placeholder="Optional"
+							placeholder={$t('setup.runnerGroupPlaceholder')}
 						/>
 					</div>
 				</div>
@@ -525,7 +529,7 @@
 							class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 						/>
 						<label for="runner-enabled" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-							Enabled
+							{$t('table.enabled')}
 						</label>
 					</div>
 
@@ -537,7 +541,7 @@
 							class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 dark:border-gray-600 rounded"
 						/>
 						<label for="runner-shell" class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-							Enable Shell
+							{$t('form.enableShell')}
 						</label>
 					</div>
 				</div>
@@ -546,7 +550,7 @@
 				{#if runnerType === 'pool'}
 					<div>
 						<label for="runner-new-tag" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-							Tags
+							{$t('form.tags')}
 						</label>
 						<div class="flex">
 							<input
@@ -556,14 +560,14 @@
 								on:keydown={handleTagKeydown}
 								autocomplete="off"
 								class="flex-1 px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:text-white"
-								placeholder="Add a tag"
+								placeholder={$t('setup.addTagPlaceholder')}
 							/>
 							<button
 								type="button"
 								on:click={addTag}
 								class="px-3 py-2 bg-blue-600 text-white rounded-r-md hover:bg-blue-700 cursor-pointer text-sm"
 							>
-								Add
+								{$t('common.add')}
 							</button>
 						</div>
 						{#if tags.length > 0}
@@ -586,7 +590,7 @@
 				<!-- Extra Specs -->
 				<div>
 					<label for="runner-extra-specs" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-						Extra Specs (JSON)
+						{$t('form.extraSpecs')}
 					</label>
 					<JsonEditor bind:value={extraSpecs} />
 				</div>
@@ -595,7 +599,7 @@
 			<div class="flex justify-between pt-4">
 				<button type="button" on:click={() => dispatch('back')}
 					class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md cursor-pointer">
-					Back
+					{$t('setup.back')}
 				</button>
 				<button
 					type="submit"
@@ -606,10 +610,10 @@
 					{#if creating}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Creating...
+							{$t('setup.creating')}
 						</div>
 					{:else}
-						Create {runnerType === 'scaleset' ? 'Scale Set' : 'Pool'} & Finish
+						{$t('setup.finish', { type: runnerType === 'scaleset' ? $t('setup.runnerScaleSet') : $t('setup.runnerPool') })}
 					{/if}
 				</button>
 			</div>
@@ -618,7 +622,7 @@
 		<div class="flex justify-between pt-4">
 			<button type="button" on:click={() => dispatch('back')}
 				class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md cursor-pointer">
-				Back
+				{$t('setup.back')}
 			</button>
 		</div>
 	{/if}

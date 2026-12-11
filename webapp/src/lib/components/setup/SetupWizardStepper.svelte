@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { t } from '$lib/i18n';
 	export let steps: Array<{ number: number; title: string; description: string }>;
 	export let currentStep: number;
 </script>
 
-<nav aria-label="Setup progress">
+<nav aria-label={$t('setup.progress')}>
 	<ol class="flex items-center w-full">
 		{#each steps as step, i}
 			<li class="flex items-center {i < steps.length - 1 ? 'flex-1' : ''}">

@@ -6,6 +6,7 @@
 	import { toastStore } from '$lib/stores/toast.js';
 	import { extractAPIError } from '$lib/utils/apiError';
 	import { getForgeIcon } from '$lib/utils/common.js';
+	import { t } from '$lib/i18n';
 
 	export let endpointName: string;
 	export let forgeType: 'github' | 'gitea' | '';
@@ -108,9 +109,9 @@
 
 <div class="space-y-6">
 	<div>
-		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">Add Entity</h2>
+		<h2 class="text-xl font-semibold text-gray-900 dark:text-white">{$t('setup.addEntity')}</h2>
 		<p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-			Create a repository, organization, or enterprise to manage runners for.
+			{$t('setup.entityIntro')}
 		</p>
 	</div>
 
@@ -118,12 +119,12 @@
 	<div class="flex items-center space-x-4 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg text-sm">
 		<div class="flex items-center space-x-2">
 			<span class="flex-shrink-0">{@html getForgeIcon(forgeType, 'w-4 h-4')}</span>
-			<span class="text-gray-500 dark:text-gray-400">Endpoint:</span>
+			<span class="text-gray-500 dark:text-gray-400">{$t('setup.endpointLabel')}</span>
 			<span class="font-medium text-gray-900 dark:text-white">{endpointName}</span>
 		</div>
 		<span class="text-gray-300 dark:text-gray-500">|</span>
 		<div>
-			<span class="text-gray-500 dark:text-gray-400">Credentials:</span>
+			<span class="text-gray-500 dark:text-gray-400">{$t('setup.credentialsLabel')}</span>
 			<span class="font-medium text-gray-900 dark:text-white">{credentialsName}</span>
 		</div>
 	</div>
@@ -154,7 +155,7 @@
 		<div class="flex justify-between pt-4">
 			<button type="button" on:click={() => dispatch('back')}
 				class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-600 hover:bg-gray-200 dark:hover:bg-gray-500 rounded-md cursor-pointer">
-				Back
+				{$t('setup.back')}
 			</button>
 			{#if entityType}
 				<button
@@ -166,10 +167,10 @@
 					{#if creating}
 						<div class="flex items-center">
 							<div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-							Creating...
+							{$t('setup.creating')}
 						</div>
 					{:else}
-						Create & Continue
+						{$t('setup.createContinue')}
 					{/if}
 				</button>
 			{/if}
