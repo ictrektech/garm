@@ -1,6 +1,7 @@
 x-garm: &garm
   entrypoint: ["/bin/sh", "/etc/garm/entrypoint.sh"]
   restart: unless-stopped
+  pull_policy: missing
   networks:
     vos_default:
       aliases: [garm]
