@@ -101,3 +101,9 @@ Gitea 的明文端口不在它自己的应用里发布，需要一个中转（�
 - 发布前本地工作区必须干净。VOS 镜像使用同步到构建机的源码。
 - 不得删除已发布的 tag。序号由 tag 反推。
 - 不提交 `dist/`。
+
+## 通过 Console 发布到应用商店
+
+GitHub Release 完成后，独立的 `appstore` 任务在受限环境 `vos-appstore` 中调用 V-Scheduler 的共享发布工具。在环境中配置直连地址 `VOS_APPSTORE_URL`（只含协议、主机和端口）、`VOS_CONSOLE_USERNAME` 和 `VOS_CONSOLE_PASSWORD`。只允许可信发布分支和本应用的触发标签使用该环境。
+
+任务核对 GitHub 安装包摘要和清单中的 `com.ictrek.garm`，通过 OIDC 发布到 `apps-prod` 的 `stable` 渠道，回查版本并比对下载内容。若仅商店步骤失败，先检查该版本是否已入库。确认未入库后只重跑失败任务，不覆盖已有版本。
